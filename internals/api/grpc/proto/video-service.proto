@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package videoservice;
+
+option go_package = "pb/";
+
+message UploadVideoRequest {
+    string authorID = 1;
+    int32 timestamp = 2;
+    string title = 3;
+    string description = 4;
+    string videoThumbnailRef = 5;
+    string videoRef = 6;
+    int32 videoVisibilityType = 7;
+} 
+
+message UploadVideoResponse {
+    bool isSuccess = 1;
+}
+
+// Service definition
+service VideoService {
+    rpc UploadVideo(UploadVideoRequest) returns (UploadVideoResponse);
+}

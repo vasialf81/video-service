@@ -1,0 +1,127 @@
+package implementation
+
+import (
+	"context"
+	"errors"
+	"strings"
+	"unicode"
+
+	log "github.com/sirupsen/logrus"
+
+	customerrors "video-platform/video-service/internals/customErrors"
+	"video-platform/video-service/internals/entity"
+	"video-platform/video-service/internals/repository/interfaces"
+)
+
+type VideoService struct {
+	ObjectStorage        interfaces.IObjectStorage
+	VideoProcessingQueue interfaces.IVideoProcessingQueue
+}
+
+func (s *VideoService) CreateVideo(ctx context.Context, videoInfo entity.CreateVideo) (bool, error) {
+
+	// -------------------------
+	// validate input
+	// -------------------------
+	if err := s.validate(videoInfo); err != nil {
+		log.Error("video validation failed: ", err)
+		return false, err
+	}
+
+	// -------------------------
+	// check video object existence
+	// -------------------------
+	videoExists, err := s.ObjectStorage.DoesVideoObjectExist(ctx, videoInfo.VideoRef)
+	if err != nil {
+		log.WithError(err).Error("failed to check video object")
+		return false, customerrors.ErrInternal
+	}
+	if !videoExists {
+		return false, errors.New("video was not found")
+	}
+
+	// -------------------------
+	// check thumbnail object existence
+	// -------------------------
+	thumbExists, err := s.ObjectStorage.DoesVideoThumbnailExist(ctx, videoInfo.VideoThumbnailRef)
+	if err != nil {
+		log.WithError(err).Error("failed to check thumbnail object")
+		return false, customerrors.ErrInternal
+	}
+	if !thumbExists {
+		return false, errors.New("thumbnail was not found")
+	}
+
+	// -------------------------
+	// push to processing queue
+	// -------------------------
+	err = s.VideoProcessingQueue.PushVideo(ctx, videoInfo)
+	if err != nil {
+		log.WithError(err).Error("failed to push video to queue")
+		return false, customerrors.ErrInternal
+	}
+
+	return true, nil
+}
+
+// ======================================================
+// VALIDATION LAYER
+// ======================================================
+
+func (s *VideoService) validate(v entity.CreateVideo) error {
+	if err := validateTitle(v.Title); err != nil {
+		return err
+	}
+
+	if err := validateDescription(v.Description); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// -------------------------
+// TITLE RULES
+// -------------------------
+// - 10–100 chars
+// - ASCII only
+// - no ! # $
+func validateTitle(title string) error {
+	if len(title) < 10 || len(title) > 100 {
+		return errors.New("invalid title length")
+	}
+
+	for _, r := range title {
+		if r > unicode.MaxASCII {
+			return errors.New("title must be ASCII")
+		}
+		if strings.ContainsRune("!#$", r) {
+			return errors.New("invalid character in title")
+		}
+	}
+
+	return nil
+}
+
+// -------------------------
+// DESCRIPTION RULES
+// -------------------------
+// - 0–300 chars
+// - ASCII only
+// - no ! # $
+func validateDescription(desc string) error {
+	if len(desc) > 300 {
+		return errors.New("invalid description length")
+	}
+
+	for _, r := range desc {
+		if r > unicode.MaxASCII {
+			return errors.New("description must be ASCII")
+		}
+		if strings.ContainsRune("!#$", r) {
+			return errors.New("invalid character in description")
+		}
+	}
+
+	return nil
+}
