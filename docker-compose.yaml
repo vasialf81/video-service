@@ -1,0 +1,20 @@
+services:
+  gateway-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: gateway
+    hostname: gateway
+    ports:
+      - "3002:3000"
+      - "4002:4000"
+    networks:
+      - video-platform-network
+    environment:
+      - GO_MODE=development
+    volumes:
+      - ./:/app
+
+networks:
+  video-platform-network:
+    external: true

@@ -1,0 +1,21 @@
+ARG BUILDKIT_INLINE_CACHE=1
+
+FROM golang:1.26.1
+
+WORKDIR /app
+
+COPY ./scripts/pkg-install.bash ./scripts/
+COPY ./scripts/wait-for-it.sh ./scripts/
+
+RUN chmod +x ./scripts/pkg-install.bash
+# wait script to use in CI/CD
+RUN chmod +x ./scripts/wait-for-it.sh
+
+# Install Air
+RUN scripts/pkg-install.bash
+
+# Cache deps
+COPY go.mod go.sum ./
+RUN go mod download
+
+CMD ["air"]
