@@ -61,4 +61,18 @@ func TestObjectStorage_ExistsAndNotExists(t *testing.T) {
 	exists, err = objectStorage.DoesVideoThumbnailExist(ctx, "non-existing-thumb")
 	require.NoError(t, err)
 	require.False(t, exists)
+
+	t.Cleanup(func() {
+		_, err := client.DeleteObject(ctx, &s3.DeleteObjectInput{
+			Bucket: aws.String(rustfs.VIDEO_S3_BUCKET),
+			Key:    aws.String(videoKey),
+		})
+		require.NoError(t, err)
+
+		_, err = client.DeleteObject(ctx, &s3.DeleteObjectInput{
+			Bucket: aws.String(rustfs.VIDEO_THUMBNAIL_S3_BUCKET),
+			Key:    aws.String(thumbKey),
+		})
+		require.NoError(t, err)
+	})
 }

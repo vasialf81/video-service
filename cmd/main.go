@@ -1,11 +1,14 @@
 package main
 
 import (
+	"context"
 	"net"
 	"os"
 	"runtime/debug"
 	pb "video-platform/video-service/internals/api/grpc/pb"
 	"video-platform/video-service/internals/di"
+
+	"video-platform/video-service/internals/api/grpc/interceptor"
 
 	"github.com/sirupsen/logrus"
 	"google.golang.org/grpc"
@@ -45,6 +48,7 @@ func initLog(isDev bool) {
 
 func main() {
 	isDev := os.Getenv("GO_MODE") == "development"
+	ctx := context.Background()
 
 	// Global panic handler
 	defer func() {
@@ -58,16 +62,15 @@ func main() {
 
 	initLog(isDev)
 
-	// Create gRPC service
-	videoService := di.GetGRPCVideoService()
-
 	// Listen on port 50051
 	listener, err := net.Listen("tcp", ":3000")
 	if err != nil {
 		logrus.WithError(err).Fatal("Failed to start TCP listener")
 	}
 
-	grpcServer := grpc.NewServer()
+	// Create gRPC service
+	videoService := di.GetGRPCVideoService(ctx, isDev)
+	grpcServer := grpc.NewServer(grpc.ChainUnaryInterceptor(interceptor.LogInterceptor(isDev)))
 	pb.RegisterVideoServiceServer(grpcServer, videoService)
 
 	// add a reflection thus development can be much easier

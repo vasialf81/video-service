@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 	"testing"
+	"time"
 
 	"video-platform/video-service/internals/entity"
 	"video-platform/video-service/internals/service/implementation"
@@ -191,6 +192,7 @@ func TestCreateVideo_ValidFlow(t *testing.T) {
 		Description:       "valid description",
 		VideoRef:          "video-123",
 		VideoThumbnailRef: "thumb-123",
+		CreatedTimestamp: int(time.Now().Unix()),
 	}
 
 	ok, err := service.CreateVideo(ctx, video)

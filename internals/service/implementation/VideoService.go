@@ -19,7 +19,6 @@ type VideoService struct {
 }
 
 func (s *VideoService) CreateVideo(ctx context.Context, videoInfo entity.CreateVideo) (bool, error) {
-
 	// -------------------------
 	// validate input
 	// -------------------------
@@ -77,6 +76,47 @@ func (s *VideoService) validate(v entity.CreateVideo) error {
 		return err
 	}
 
+	if err := validateTimestamp(v.CreatedTimestamp); err != nil {
+		return err
+	}
+
+	if err := validateVideoRef(v.VideoRef); err != nil {
+		return err
+	}
+
+	if err := validateThumbnailRef(v.VideoThumbnailRef); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func validateVideoRef(ref string) error {
+	if strings.TrimSpace(ref) == "" {
+		return errors.New("video reference is required")
+	}
+
+	return nil
+}
+
+func validateThumbnailRef(ref string) error {
+	ref = strings.TrimSpace(ref)
+
+	if ref == "" {
+		return nil // optional field
+	}
+
+	if len(ref) > 200 {
+		return errors.New("thumbnail reference too long")
+	}
+
+	return nil
+}
+
+func validateTimestamp(ts int) error {
+	if ts <= 0 {
+		return errors.New("created timestamp must be greater than zero")
+	}
 	return nil
 }
 
@@ -112,15 +152,6 @@ func validateTitle(title string) error {
 func validateDescription(desc string) error {
 	if len(desc) > 300 {
 		return errors.New("invalid description length")
-	}
-
-	for _, r := range desc {
-		if r > unicode.MaxASCII {
-			return errors.New("description must be ASCII")
-		}
-		if strings.ContainsRune("!#$", r) {
-			return errors.New("invalid character in description")
-		}
 	}
 
 	return nil

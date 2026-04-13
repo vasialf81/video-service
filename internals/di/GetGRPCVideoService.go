@@ -1,7 +1,14 @@
 package di
 
-import "video-platform/video-service/internals/api/grpc"
+import (
+	"context"
+	"video-platform/video-service/internals/api/grpc"
+)
 
-func GetGRPCVideoService() *grpc.GRPCVideoService {
-	return &grpc.GRPCVideoService{}
+func GetGRPCVideoService(ctx context.Context, isDev bool) *grpc.GRPCVideoService {
+	videoService := GetVideoService(ctx, isDev)
+
+	return &grpc.GRPCVideoService{
+		VideoService: videoService,
+	}
 }
