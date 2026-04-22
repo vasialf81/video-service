@@ -9,9 +9,11 @@ import (
 func GetVideoService(ctx context.Context, isDev bool) interfaces.IVideoService {
 	objectStorage := GetObjectStorage(ctx, isDev)
 	videoProcessingQueue := GetVideoProcessingQueue(ctx, isDev)
+	userRepository := GetUserRepository(ctx)
 
 	return &implementation.VideoService{
 		ObjectStorage: objectStorage,
 		VideoProcessingQueue: videoProcessingQueue,
+		UserRepository: userRepository,
 	}
 }

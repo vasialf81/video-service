@@ -8,6 +8,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 
+	s3_di "video-platform/video-service/internals/di/S3"
 	"video-platform/video-service/internals/repository/implementation/rustfs"
 	"video-platform/video-service/internals/repository/interfaces"
 
@@ -39,7 +40,7 @@ func ensureBucket(ctx context.Context, client *s3.Client, bucket string) {
 }
 
 func GetObjectStorage(ctx context.Context, isDev bool) interfaces.IObjectStorage {
-	s3Client := GetS3Client(ctx)
+	s3Client := s3_di.GetS3Client(ctx)
 
 	if isDev {
 		ensureBucket(ctx, s3Client, rustfs.VIDEO_S3_BUCKET)

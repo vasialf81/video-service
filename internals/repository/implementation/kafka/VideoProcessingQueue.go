@@ -15,8 +15,21 @@ type VideoProcessingQueue struct {
 	Writer *kafka.Writer
 }
 
-func (r *VideoProcessingQueue) PushVideo(ctx context.Context, createVideo entity.CreateVideo) error {
-	payload, err := json.Marshal(createVideo)
+// internal struct to extend CreateVideo with email
+type VideoWithEmail struct {
+	entity.CreateVideo
+	AuthorEmail string `json:"email"`
+}
+
+func (r *VideoProcessingQueue) PushVideo(ctx context.Context, userEmail string, createVideo entity.CreateVideo) error {
+	// Merge CreateVideo + email into internal struct
+	payloadStruct := VideoWithEmail{
+		CreateVideo: createVideo,
+		AuthorEmail: userEmail,
+	}
+
+	// Marshal to JSON
+	payload, err := json.Marshal(payloadStruct)
 	if err != nil {
 		return err
 	}

@@ -16,6 +16,7 @@ import (
 type VideoService struct {
 	ObjectStorage        interfaces.IObjectStorage
 	VideoProcessingQueue interfaces.IVideoProcessingQueue
+	UserRepository interfaces.IUserRepository
 }
 
 func (s *VideoService) CreateVideo(ctx context.Context, videoInfo entity.CreateVideo) (bool, error) {
@@ -51,10 +52,16 @@ func (s *VideoService) CreateVideo(ctx context.Context, videoInfo entity.CreateV
 		return false, errors.New("thumbnail was not found")
 	}
 
+	userEmail, err := s.UserRepository.GetUserEmail(ctx, videoInfo.AuthorID)
+	if err != nil || userEmail == "" {
+		log.WithError(err).WithField("userID", videoInfo.AuthorID).Error("failed to get user's email")
+		return false, customerrors.ErrInternal
+	}
+
 	// -------------------------
 	// push to processing queue
 	// -------------------------
-	err = s.VideoProcessingQueue.PushVideo(ctx, videoInfo)
+	err = s.VideoProcessingQueue.PushVideo(ctx, userEmail, videoInfo)
 	if err != nil {
 		log.WithError(err).Error("failed to push video to queue")
 		return false, customerrors.ErrInternal

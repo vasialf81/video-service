@@ -7,5 +7,5 @@ import (
 
 // interface for pushing video into the queue to further async processing
 type IVideoProcessingQueue interface {
-	PushVideo(ctx context.Context, createVideo entity.CreateVideo) error
+	PushVideo(ctx context.Context, authorEmail string, createVideo entity.CreateVideo) error
 }

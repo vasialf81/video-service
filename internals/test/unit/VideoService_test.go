@@ -45,7 +45,7 @@ type MockVideoProcessingQueue struct {
 	Err    error
 }
 
-func (m *MockVideoProcessingQueue) PushVideo(ctx context.Context, v entity.CreateVideo) error {
+func (m *MockVideoProcessingQueue) PushVideo(ctx context.Context, email string, v entity.CreateVideo) error {
 	m.Called = true
 	m.Input = v
 	return m.Err
@@ -58,11 +58,19 @@ func (m *MockVideoProcessingQueue) PushVideo(ctx context.Context, v entity.Creat
 func longString(n int) string {
 	return strings.Repeat("a", n)
 }
+// MockUserRepository implements IUserRepository for testing purposes
+type MockUserRepository struct{}
+
+// GetUserEmail always returns a dummy email
+func (m *MockUserRepository) GetUserEmail(ctx context.Context, userID string) (string, error) {
+	return "dummy@example.com", nil
+}
 
 func newService(os *MockObjectStorage, q *MockVideoProcessingQueue) *implementation.VideoService {
 	return &implementation.VideoService{
 		ObjectStorage:        os,
 		VideoProcessingQueue: q,
+		UserRepository: &MockUserRepository{},
 	}
 }
 

@@ -31,7 +31,7 @@ func TestPushVideo_ShouldWriteMessageToKafka(t *testing.T) {
 	}
 
 	// Act: push video into Kafka
-	err := queue.PushVideo(ctx, expectedVideo)
+	err := queue.PushVideo(ctx, "someemail@gmai.com", expectedVideo)
 	require.NoError(t, err)
 
 	// Assert: create reader to consume topic

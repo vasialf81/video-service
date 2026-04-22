@@ -2,6 +2,9 @@ package rustfs
 
 import (
 	"context"
+	"strings"
+
+	s3_di "video-platform/video-service/internals/di/S3"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
@@ -20,14 +23,19 @@ func (s *ObjectStorage) DoesObjectExist(ctx context.Context, bucketName, objectR
 		return false, nil
 	}
 
-	_, err := s.S3Client.HeadObject(context.TODO(), &s3.HeadObjectInput{
+	_, err := s.S3Client.HeadObject(ctx, &s3.HeadObjectInput{
 		Bucket: aws.String(bucketName),
 		Key:    aws.String(objectRef),
 	})
 
 	if err != nil {
+		// on connection error, recreate client
+		if !strings.Contains("NotFound", err.Error()) {
+			client := s3_di.GetS3Client(ctx)
+			s.S3Client = client
+		}
+		
 		// In S3, missing object also returns error (commonly 404/NotFound)
-		// For simplicity, we treat any error as "not exists"
 		return false, nil
 	}
 
