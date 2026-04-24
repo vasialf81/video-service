@@ -18,7 +18,39 @@ message UploadVideoResponse {
     bool isSuccess = 1;
 }
 
+message VideoTitles {
+    string title = 1;
+    int32 langCode = 2;
+}
+
+// Define PreviewUserVideo message to match the structure of the response
+message PreviewUserVideo {
+    repeated VideoTitles titles = 1;
+    string thumbnailSrc = 2;
+    int64 createdTimestamp = 3;  // Using int64 for timestamps
+    int32 views = 4;
+    int32 visibilityType = 5;  // Assuming VideoVisibilityType is int32 in the backend
+    string videoHash = 6;
+    string authorID = 7;
+}
+
+// GetUserVideos request message
+message GetUserVideosRequest {
+    int32 sortOption = 1;         // Sorting option (e.g., by date, views, etc.)
+    int32 offset = 2;             // Pagination offset
+    int32 count = 3;              // Number of videos to return
+    string queryUserID = 4;       // The user ID from the query params
+    string authorUserID = 5;      // The user ID from the context or current user
+    string searchPhrase = 6;      // The search phrase to filter results
+}
+
+// GetUserVideos response message
+message GetUserVideosResponse {
+    repeated PreviewUserVideo videos = 1;   // A list of PreviewUserVideo objects
+}
+
 // Service definition
 service VideoService {
     rpc UploadVideo(UploadVideoRequest) returns (UploadVideoResponse);
+    rpc GetUserVideos(GetUserVideosRequest) returns (GetUserVideosResponse); 
 }

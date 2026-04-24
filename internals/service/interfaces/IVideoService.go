@@ -7,4 +7,9 @@ import (
 
 type IVideoService interface {
 	CreateVideo(ctx context.Context, videoInfo entity.CreateVideo) (bool, error)
+	GetUserVideos(
+		ctx context.Context,
+		userID, authorUserID, searchPhrase string,
+		sortOption, videoCount, offset int,
+	) ([]entity.PreviewUserVideo, error)
 }

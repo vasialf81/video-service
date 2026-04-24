@@ -16,7 +16,8 @@ import (
 type VideoService struct {
 	ObjectStorage        interfaces.IObjectStorage
 	VideoProcessingQueue interfaces.IVideoProcessingQueue
-	UserRepository interfaces.IUserRepository
+	UserRepository       interfaces.IUserRepository
+	VideoRepository      interfaces.IVideoRepository
 }
 
 func (s *VideoService) CreateVideo(ctx context.Context, videoInfo entity.CreateVideo) (bool, error) {
@@ -68,6 +69,36 @@ func (s *VideoService) CreateVideo(ctx context.Context, videoInfo entity.CreateV
 	}
 
 	return true, nil
+}
+
+func (s *VideoService) GetUserVideos(
+	ctx context.Context,
+	userID, authorUserID, searchPhrase string,
+	sortOption, videoCount, offset int,
+) ([]entity.PreviewUserVideo, error) {
+	sortOptionEnum := entity.VideoSortOption(sortOption)
+
+	// invalid sort option is given
+	if !sortOptionEnum.IsValid() {
+		return make([]entity.PreviewUserVideo, 0), errors.New("invalid sort option is given")
+	}
+
+	// set max as 10 video counts
+	if videoCount > 10 {
+		videoCount = 10
+	}
+
+	if offset < 0 {
+		offset = 0
+	}
+
+	videos, err := s.VideoRepository.GetUserVideos(ctx, authorUserID, searchPhrase, sortOptionEnum, videoCount, offset, userID == authorUserID)
+	if err != nil {
+		log.WithError(err).WithField("authorID", authorUserID).Error("Couldn't get the user videos")
+		return make([]entity.PreviewUserVideo, 0), customerrors.ErrInternal
+	}
+
+	return videos, err
 }
 
 // ======================================================

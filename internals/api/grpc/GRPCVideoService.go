@@ -44,3 +44,56 @@ func (s *GRPCVideoService) UploadVideo(
 		IsSuccess: success,
 	}, err
 }
+
+func (s *GRPCVideoService) GetUserVideos(
+	ctx context.Context,
+	req *pb.GetUserVideosRequest,
+) (*pb.GetUserVideosResponse, error) {
+	// Extract parameters from the request
+	userID := req.GetQueryUserID()
+	authorUserID := req.GetAuthorUserID()
+	searchPhrase := req.GetSearchPhrase()
+	sortOption := int(req.GetSortOption())
+	videoCount := int(req.GetCount())
+	offset := int(req.GetOffset())
+
+	// Call the service to get user videos, passing the parameters
+	videos, err := s.VideoService.GetUserVideos(ctx, userID, authorUserID, searchPhrase, sortOption, videoCount, offset)
+	if err != nil {
+		if err == customerrors.ErrInternal {
+			err = status.Error(codes.Internal, "Internal server error")
+		} else {
+			err = status.Error(codes.InvalidArgument, err.Error())
+		}
+		return nil, err
+	}
+
+	// Map the service response to the protobuf response
+	videoResponses := make([]*pb.PreviewUserVideo, len(videos))
+	for i, video := range videos {
+		// Create a slice of VideoTitles to map the titles from the map[int]string
+		var titles []*pb.VideoTitles
+		for langCode, title := range video.Titles {
+			titles = append(titles, &pb.VideoTitles{
+				Title:    title,           // Map the value from the map to the Title field
+				LangCode: int32(langCode), // Map the key to LangCode
+			})
+		}
+
+		// Populate the protobuf struct with the mapped values
+		videoResponses[i] = &pb.PreviewUserVideo{
+			Titles:           titles,
+			ThumbnailSrc:     video.ThumbnailSrc,
+			CreatedTimestamp: video.CreatedTimestamp,
+			Views:            video.Views,
+			VisibilityType:   int32(video.VisibilityType),
+			VideoHash:        video.VideoHash,
+			AuthorID:         video.AuthorID,
+		}
+	}
+
+	// Return the response
+	return &pb.GetUserVideosResponse{
+		Videos: videoResponses,
+	}, nil
+}
