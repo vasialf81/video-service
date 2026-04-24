@@ -84,8 +84,8 @@ func (s *GRPCVideoService) GetUserVideos(
 		videoResponses[i] = &pb.PreviewUserVideo{
 			Titles:           titles,
 			ThumbnailSrc:     video.ThumbnailSrc,
-			CreatedTimestamp: video.CreatedTimestamp,
-			Views:            video.Views,
+			CreatedTimestamp: int64(video.CreatedTimestamp),
+			Views:            int32(video.Views),
 			VisibilityType:   int32(video.VisibilityType),
 			VideoHash:        video.VideoHash,
 			AuthorID:         video.AuthorID,

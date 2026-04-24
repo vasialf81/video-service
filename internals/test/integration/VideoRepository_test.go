@@ -45,7 +45,7 @@ func TestGetUserVideos_ShouldReturnInsertedVideos(t *testing.T) {
 			int(entity.ENGLISH): title,
 		},
 		ThumbnailSrc:     "test-thumbnail.jpg",
-		CreatedTimestamp: time.Now().Unix(),
+		CreatedTimestamp: int(time.Now().Unix()),
 		Views:            100,
 		VisibilityType:   entity.VideoPublic,
 		VideoHash:        "sample-video-hash",

@@ -106,14 +106,11 @@ func (r *VideoRepository) GetUserVideos(ctx context.Context, authorUserID, searc
 			langCodeToLang[int(langCode)] = val
 		}
 
-		// Manually map the fields from the raw BSON map to PreviewUserVideo
-		timestamp, _ := rawVideo["timestamp"].(int64)
-
 		video := entity.PreviewUserVideo{
 			Titles:           langCodeToLang,
 			ThumbnailSrc:     rawVideo["preview_image_ref"].(string),
-			CreatedTimestamp: timestamp, // Mongo stores timestamps as NumberInt (int32)
-			Views:            rawVideo["views_count"].(int32),
+			CreatedTimestamp: int(rawVideo["timestamp"].(int32)),
+			Views:            int(rawVideo["views_count"].(int32)),
 			VisibilityType:   entity.VideoVisibilityType(rawVideo["visibility_type"].(int32)),
 			VideoHash:        rawVideo["hash"].(string),
 			AuthorID:         authorUserID,
