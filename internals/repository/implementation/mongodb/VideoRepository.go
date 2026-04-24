@@ -17,21 +17,51 @@ type VideoRepository struct {
 
 // Function to create the filter with regex search for titles in all languages
 func createSearchFilter(searchPhrase string) []bson.M {
-	// Create a slice of regex conditions for the 'titles' field (to cover all language keys)
 	var titleConditions []bson.M
 
-	// Loop over all languages defined in the Language enum
-	for _, lang := range []entity.Language{entity.ENGLISH, entity.GERMAN} { // Extend this list with more languages as needed
+	for _, lang := range []entity.Language{entity.ENGLISH, entity.GERMAN} {
 		langCode := lang.String()
-		// Append the condition for each language key in 'titles'
 		titleConditions = append(titleConditions, bson.M{
 			"titles." + langCode: bson.M{"$regex": searchPhrase, "$options": "i"},
 		})
 	}
 
-	return append(titleConditions, bson.M{
-		"description": bson.M{"$regex": searchPhrase, "$options": "i"}, // Case-insensitive regex search in description
+	// Add description search
+	titleConditions = append(titleConditions, bson.M{
+		"description": bson.M{"$regex": searchPhrase, "$options": "i"},
 	})
+
+	// Wrap all conditions in $or
+	return titleConditions
+}
+
+func (r *VideoRepository) GetUserAvatar(ctx context.Context, userID string) (string, error) {
+	collection := r.DB_CONNECTION.Collection("User")
+
+	// Convert string ID to ObjectID
+	objectID, err := bson.ObjectIDFromHex(userID)
+	if err != nil {
+		// Invalid ID format
+		return "", nil
+	}
+
+	// Struct to hold MongoDB result
+	var result struct {
+		AvatarRef string `bson:"avatar_img_ref"`
+	}
+
+	// Query the user by ID
+	err = collection.FindOne(ctx, bson.M{"_id": objectID}).Decode(&result)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			// User not found
+			return "", nil
+		}
+		// Any other DB error
+		return "", err
+	}
+
+	return result.AvatarRef, nil
 }
 
 func (r *VideoRepository) GetUserVideos(ctx context.Context, authorUserID, searchPhrase string, sortOption entity.VideoSortOption, videoCount, offset int, isToGetPrivate bool) ([]entity.PreviewUserVideo, error) {
@@ -42,6 +72,11 @@ func (r *VideoRepository) GetUserVideos(ctx context.Context, authorUserID, searc
 	_, err := bson.ObjectIDFromHex(authorUserID)
 	if err != nil {
 		return videos, fmt.Errorf("invalid authorUserID: %w", err)
+	}
+
+	userAvatar, err := r.GetUserAvatar(ctx, authorUserID)
+	if err != nil {
+		return videos, err
 	}
 
 	// Start constructing the filter
@@ -56,7 +91,7 @@ func (r *VideoRepository) GetUserVideos(ctx context.Context, authorUserID, searc
 
 	// If searchPhrase is provided, add a regex search on title or description
 	if searchPhrase != "" {
-		filter["or"] = createSearchFilter(searchPhrase)
+		filter["$or"] = createSearchFilter(searchPhrase)
 	}
 
 	// Set the sort option based on the provided sortOption
@@ -114,6 +149,7 @@ func (r *VideoRepository) GetUserVideos(ctx context.Context, authorUserID, searc
 			VisibilityType:   entity.VideoVisibilityType(rawVideo["visibility_type"].(int32)),
 			VideoHash:        rawVideo["hash"].(string),
 			AuthorID:         authorUserID,
+			AuthorAvatar:     userAvatar,
 		}
 
 		// Add to the videos slice

@@ -9,4 +9,5 @@ type PreviewUserVideo struct {
 	VisibilityType   VideoVisibilityType `json:"visibilityType,omitempty" bson:"visibility_type,omitempty"` // Map to 'visibility_type' in MongoDB
 	VideoHash        string              `json:"videoHash,omitempty" bson:"hash,omitempty"`                 // Map to 'hash' in MongoDB
 	AuthorID         string              `json:"authorID,omitempty" bson:"authorID,omitempty"`
+	AuthorAvatar     string              `json:"AuthorAvatar"`
 }

@@ -219,6 +219,7 @@ type PreviewUserVideo struct {
 	VisibilityType   int32                  `protobuf:"varint,5,opt,name=visibilityType,proto3" json:"visibilityType,omitempty"` // Assuming VideoVisibilityType is int32 in the backend
 	VideoHash        string                 `protobuf:"bytes,6,opt,name=videoHash,proto3" json:"videoHash,omitempty"`
 	AuthorID         string                 `protobuf:"bytes,7,opt,name=authorID,proto3" json:"authorID,omitempty"`
+	AuthorAvatar     string                 `protobuf:"bytes,8,opt,name=AuthorAvatar,proto3" json:"AuthorAvatar,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -298,6 +299,13 @@ func (x *PreviewUserVideo) GetVideoHash() string {
 func (x *PreviewUserVideo) GetAuthorID() string {
 	if x != nil {
 		return x.AuthorID
+	}
+	return ""
+}
+
+func (x *PreviewUserVideo) GetAuthorAvatar() string {
+	if x != nil {
+		return x.AuthorAvatar
 	}
 	return ""
 }
@@ -449,7 +457,7 @@ const file_internals_api_grpc_proto_VideoService_proto_rawDesc = "" +
 	"\tisSuccess\x18\x01 \x01(\bR\tisSuccess\"?\n" +
 	"\vVideoTitles\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12\x1a\n" +
-	"\blangCode\x18\x02 \x01(\x05R\blangCode\"\x8d\x02\n" +
+	"\blangCode\x18\x02 \x01(\x05R\blangCode\"\xb1\x02\n" +
 	"\x10PreviewUserVideo\x121\n" +
 	"\x06titles\x18\x01 \x03(\v2\x19.videoservice.VideoTitlesR\x06titles\x12\"\n" +
 	"\fthumbnailSrc\x18\x02 \x01(\tR\fthumbnailSrc\x12*\n" +
@@ -457,7 +465,8 @@ const file_internals_api_grpc_proto_VideoService_proto_rawDesc = "" +
 	"\x05views\x18\x04 \x01(\x05R\x05views\x12&\n" +
 	"\x0evisibilityType\x18\x05 \x01(\x05R\x0evisibilityType\x12\x1c\n" +
 	"\tvideoHash\x18\x06 \x01(\tR\tvideoHash\x12\x1a\n" +
-	"\bauthorID\x18\a \x01(\tR\bauthorID\"\xce\x01\n" +
+	"\bauthorID\x18\a \x01(\tR\bauthorID\x12\"\n" +
+	"\fAuthorAvatar\x18\b \x01(\tR\fAuthorAvatar\"\xce\x01\n" +
 	"\x14GetUserVideosRequest\x12\x1e\n" +
 	"\n" +
 	"sortOption\x18\x01 \x01(\x05R\n" +

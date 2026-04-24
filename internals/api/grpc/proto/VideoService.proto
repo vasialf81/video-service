@@ -32,6 +32,7 @@ message PreviewUserVideo {
     int32 visibilityType = 5;  // Assuming VideoVisibilityType is int32 in the backend
     string videoHash = 6;
     string authorID = 7;
+    string AuthorAvatar = 8;
 }
 
 // GetUserVideos request message
@@ -44,6 +45,15 @@ message GetUserVideosRequest {
     string searchPhrase = 6;      // The search phrase to filter results
 }
 
+message DeleteVideoRequest {
+    string videoHash = 1;
+    string queryUserID = 2;
+}
+
+message DeleteVideoResponse = {
+    bool isSuccess = 1;
+}
+
 // GetUserVideos response message
 message GetUserVideosResponse {
     repeated PreviewUserVideo videos = 1;   // A list of PreviewUserVideo objects
@@ -53,4 +63,5 @@ message GetUserVideosResponse {
 service VideoService {
     rpc UploadVideo(UploadVideoRequest) returns (UploadVideoResponse);
     rpc GetUserVideos(GetUserVideosRequest) returns (GetUserVideosResponse); 
+    rpc DeleteVideo(DeleteVideoRequest) returns (DeleteVideoResponse);
 }

@@ -89,6 +89,7 @@ func (s *GRPCVideoService) GetUserVideos(
 			VisibilityType:   int32(video.VisibilityType),
 			VideoHash:        video.VideoHash,
 			AuthorID:         video.AuthorID,
+			AuthorAvatar:     video.AuthorAvatar,
 		}
 	}
 
