@@ -125,7 +125,7 @@ func (s *VideoService) DeleteVideo(ctx context.Context, videoHash string, userID
 
 	if err != nil {
 		log.WithError(err).WithField("videoHash", videoHash).Error("couldn't get video info")
-		return customerrors.ErrInternal
+		return errors.New("video doesn't exist")
 	}
 
 	if videoInfo.AuthorID == "" || videoInfo.AuthorID != userID {
@@ -162,6 +162,13 @@ func (s *VideoService) DeleteVideo(ctx context.Context, videoHash string, userID
 		return customerrors.ErrInternal
 	}
 
+	// decrease the user's count of the videos as well
+	err = s.UserRepository.DecreaseUserVideoCount(ctx, userID)
+	if err != nil {
+		log.WithError(err).WithField("userID", userID).Error("Couldn't decrease the user's video count")
+		return customerrors.ErrInternal
+	}
+
 	return nil
 }
 
@@ -186,7 +193,7 @@ func (s *VideoService) UpdateVideoVisibility(ctx context.Context, videoHash stri
 
 	if err != nil {
 		log.WithError(err).WithField("videoHash", videoHash).Error("couldn't get video info")
-		return customerrors.ErrInternal
+		return errors.New("video doesn't exist")
 	}
 
 	isAdmin := userType.IsAdmin()

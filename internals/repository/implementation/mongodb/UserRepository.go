@@ -70,3 +70,31 @@ func (r *UserRepository) GetUserType(context context.Context, userID string) (en
 
 	return userType, nil
 }
+
+func (r *UserRepository) DecreaseUserVideoCount(ctx context.Context, userID string) error {
+	collection := r.DB_CONNECTION.Collection("UserStatistic")
+
+	// Convert userID to ObjectID
+	objectID, err := bson.ObjectIDFromHex(userID)
+	if err != nil {
+		return fmt.Errorf("invalid userID: %w", err)
+	}
+
+	// Use an update operation to decrease the "videos_count" field
+	update := bson.M{
+		"$inc": bson.M{"videos_count": -1}, // Decrease the videos_count by 1
+	}
+
+	// Perform the update operation
+	result, err := collection.UpdateOne(ctx, bson.M{"_id": objectID}, update)
+	if err != nil {
+		return fmt.Errorf("failed to update videos_count: %w", err)
+	}
+
+	// Check if the document was found and updated
+	if result.MatchedCount == 0 {
+		return fmt.Errorf("no UserStatistic found for userID: %s", userID)
+	}
+
+	return nil
+}

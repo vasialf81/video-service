@@ -82,6 +82,10 @@ func (m *MockUserRepository) GetUserType(context context.Context, userID string)
 	return entity.AuthorizedUser, nil
 }
 
+func (m *MockUserRepository) DecreaseUserVideoCount(ctx context.Context, userID string) error {
+	return nil
+}
+
 func newService(os *MockObjectStorage, q *MockVideoProcessingQueue) *implementation.VideoService {
 	return &implementation.VideoService{
 		ObjectStorage:        os,
