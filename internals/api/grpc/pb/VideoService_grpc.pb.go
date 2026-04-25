@@ -19,8 +19,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	VideoService_UploadVideo_FullMethodName   = "/videoservice.VideoService/UploadVideo"
-	VideoService_GetUserVideos_FullMethodName = "/videoservice.VideoService/GetUserVideos"
+	VideoService_UploadVideo_FullMethodName           = "/videoservice.VideoService/UploadVideo"
+	VideoService_GetUserVideos_FullMethodName         = "/videoservice.VideoService/GetUserVideos"
+	VideoService_DeleteVideo_FullMethodName           = "/videoservice.VideoService/DeleteVideo"
+	VideoService_UpdateVideoVisibility_FullMethodName = "/videoservice.VideoService/UpdateVideoVisibility"
 )
 
 // VideoServiceClient is the client API for VideoService service.
@@ -31,6 +33,8 @@ const (
 type VideoServiceClient interface {
 	UploadVideo(ctx context.Context, in *UploadVideoRequest, opts ...grpc.CallOption) (*UploadVideoResponse, error)
 	GetUserVideos(ctx context.Context, in *GetUserVideosRequest, opts ...grpc.CallOption) (*GetUserVideosResponse, error)
+	DeleteVideo(ctx context.Context, in *DeleteVideoRequest, opts ...grpc.CallOption) (*DeleteVideoResponse, error)
+	UpdateVideoVisibility(ctx context.Context, in *UpdateVideoVisibilityRequest, opts ...grpc.CallOption) (*UpdateVideoVisibilityResponse, error)
 }
 
 type videoServiceClient struct {
@@ -61,6 +65,26 @@ func (c *videoServiceClient) GetUserVideos(ctx context.Context, in *GetUserVideo
 	return out, nil
 }
 
+func (c *videoServiceClient) DeleteVideo(ctx context.Context, in *DeleteVideoRequest, opts ...grpc.CallOption) (*DeleteVideoResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteVideoResponse)
+	err := c.cc.Invoke(ctx, VideoService_DeleteVideo_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *videoServiceClient) UpdateVideoVisibility(ctx context.Context, in *UpdateVideoVisibilityRequest, opts ...grpc.CallOption) (*UpdateVideoVisibilityResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateVideoVisibilityResponse)
+	err := c.cc.Invoke(ctx, VideoService_UpdateVideoVisibility_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // VideoServiceServer is the server API for VideoService service.
 // All implementations must embed UnimplementedVideoServiceServer
 // for forward compatibility.
@@ -69,6 +93,8 @@ func (c *videoServiceClient) GetUserVideos(ctx context.Context, in *GetUserVideo
 type VideoServiceServer interface {
 	UploadVideo(context.Context, *UploadVideoRequest) (*UploadVideoResponse, error)
 	GetUserVideos(context.Context, *GetUserVideosRequest) (*GetUserVideosResponse, error)
+	DeleteVideo(context.Context, *DeleteVideoRequest) (*DeleteVideoResponse, error)
+	UpdateVideoVisibility(context.Context, *UpdateVideoVisibilityRequest) (*UpdateVideoVisibilityResponse, error)
 	mustEmbedUnimplementedVideoServiceServer()
 }
 
@@ -84,6 +110,12 @@ func (UnimplementedVideoServiceServer) UploadVideo(context.Context, *UploadVideo
 }
 func (UnimplementedVideoServiceServer) GetUserVideos(context.Context, *GetUserVideosRequest) (*GetUserVideosResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetUserVideos not implemented")
+}
+func (UnimplementedVideoServiceServer) DeleteVideo(context.Context, *DeleteVideoRequest) (*DeleteVideoResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteVideo not implemented")
+}
+func (UnimplementedVideoServiceServer) UpdateVideoVisibility(context.Context, *UpdateVideoVisibilityRequest) (*UpdateVideoVisibilityResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateVideoVisibility not implemented")
 }
 func (UnimplementedVideoServiceServer) mustEmbedUnimplementedVideoServiceServer() {}
 func (UnimplementedVideoServiceServer) testEmbeddedByValue()                      {}
@@ -142,6 +174,42 @@ func _VideoService_GetUserVideos_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _VideoService_DeleteVideo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteVideoRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VideoServiceServer).DeleteVideo(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VideoService_DeleteVideo_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VideoServiceServer).DeleteVideo(ctx, req.(*DeleteVideoRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VideoService_UpdateVideoVisibility_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateVideoVisibilityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VideoServiceServer).UpdateVideoVisibility(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VideoService_UpdateVideoVisibility_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VideoServiceServer).UpdateVideoVisibility(ctx, req.(*UpdateVideoVisibilityRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // VideoService_ServiceDesc is the grpc.ServiceDesc for VideoService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -156,6 +224,14 @@ var VideoService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetUserVideos",
 			Handler:    _VideoService_GetUserVideos_Handler,
+		},
+		{
+			MethodName: "DeleteVideo",
+			Handler:    _VideoService_DeleteVideo_Handler,
+		},
+		{
+			MethodName: "UpdateVideoVisibility",
+			Handler:    _VideoService_UpdateVideoVisibility_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

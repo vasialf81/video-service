@@ -133,6 +133,7 @@ func (r *VideoRepository) GetUserVideos(ctx context.Context, authorUserID, searc
 			return nil, fmt.Errorf("expected 'titles' to be a bson.D but got %T", rawVideo["titles"])
 		}
 
+		// get titles per each language
 		langCodeToLang := make(map[int]string, 0)
 		for _, item := range titleDict {
 			val, _ := item.Value.(string)
@@ -163,4 +164,158 @@ func (r *VideoRepository) GetUserVideos(ctx context.Context, authorUserID, searc
 
 	// Return the fetched videos (can be empty if no results)
 	return videos, nil
+}
+
+func (r *VideoRepository) GetVideoInfo(ctx context.Context, videoHash string) (entity.VideoInfo, error) {
+	// Prepare the result to return
+	var videoInfo entity.VideoInfo
+
+	// Construct the filter to find the video by hash
+	filter := bson.M{
+		"hash": videoHash,
+	}
+
+	// Internal BSON struct to fetch data from MongoDB
+	var videoInfoBSON struct {
+		ID                 bson.ObjectID     `bson:"_id"`
+		AuthorID           string            `bson:"author_id"`
+		Timestamp          int               `bson:"timestamp"`
+		LikeCount          int               `bson:"like_count"`
+		DislikeCount       int               `bson:"dislike_count"`
+		CommentCount       int               `bson:"comment_count"`
+		AvailableQualities map[string]string `bson:"available_qualities"`
+		Description        string            `bson:"description"`
+		Titles             map[string]string `bson:"titles"` // Titles are in format "languageCode": title
+		ViewsCount         int               `bson:"views_count"`
+		VisibilityTypeRaw  int               `bson:"visibility_type"`
+		IsIndecent         int               `bson:"isIndecent"`
+		PreviewImageRef    string            `bson:"preview_image_ref"`
+		Hash               string            `bson:"hash"`
+		Lang               string            `bson:"lang"`
+		Duration           int               `bson:"duration"`
+		VideoEmbeddings    []float64         `bson:"videoEmbeddings"`
+	}
+
+	// Query the database using FindOne to fetch the video info
+	err := r.DB_CONNECTION.Collection("Video").FindOne(ctx, filter).Decode(&videoInfoBSON)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			// No video found with the given hash
+			return videoInfo, fmt.Errorf("no video found with hash %s", videoHash)
+		}
+		// Handle other errors (e.g., database issues)
+		return videoInfo, fmt.Errorf("failed to find video with hash %s: %w", videoHash, err)
+	}
+
+	// Convert internal BSON struct to the entity.VideoInfo
+	videoInfo = entity.VideoInfo{
+		ID:                 videoInfoBSON.ID.Hex(),
+		AuthorID:           videoInfoBSON.AuthorID,
+		Timestamp:          videoInfoBSON.Timestamp,
+		LikeCount:          videoInfoBSON.LikeCount,
+		DislikeCount:       videoInfoBSON.DislikeCount,
+		CommentCount:       videoInfoBSON.CommentCount,
+		AvailableQualities: videoInfoBSON.AvailableQualities,
+		Description:        videoInfoBSON.Description,
+		ViewsCount:         videoInfoBSON.ViewsCount,
+		VisibilityType:     entity.VideoVisibilityType(videoInfoBSON.VisibilityTypeRaw),
+		IsIndecent:         videoInfoBSON.IsIndecent == 1,
+		PreviewImageRef:    videoInfoBSON.PreviewImageRef,
+		Hash:               videoInfoBSON.Hash,
+		Lang:               videoInfoBSON.Lang,
+		Duration:           videoInfoBSON.Duration,
+		VideoEmbeddings:    videoInfoBSON.VideoEmbeddings,
+	}
+
+	// Convert Titles map from map[string]string to map[int]string
+	langCodeToLang := make(map[int]string)
+	for langCodeStr, title := range videoInfoBSON.Titles {
+		langCode, _ := entity.LanguageFromString(langCodeStr)
+		langCodeToLang[int(langCode)] = title
+	}
+
+	// Assign the converted Titles map to the videoInfo
+	videoInfo.Titles = langCodeToLang
+
+	// Return the fetched and converted video info
+	return videoInfo, nil
+}
+
+func (r *VideoRepository) GetVideoAuthorID(ctx context.Context, videoHash string) (string, error) {
+	// Start constructing the filter to search by video hash
+	filter := bson.M{
+		"hash": videoHash,
+	}
+
+	// Query the database for the video using FindOne
+	var result bson.M
+	err := r.DB_CONNECTION.Collection("Video").FindOne(ctx, filter).Decode(&result)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			// No video found with this hash
+			return "", nil
+		}
+		// Handle any other error (like a database connection issue)
+		return "", fmt.Errorf("failed to find video with hash %s: %w", videoHash, err)
+	}
+
+	// Extract the author_id from the result
+	authorID := result["author_id"].(string)
+
+	// Return the author ID
+	return authorID, nil
+}
+
+func (r *VideoRepository) SetVideoVisibility(ctx context.Context, videoHash string, visibility entity.VideoVisibilityType) error {
+	// Construct the filter to find the video by its hash
+	filter := bson.M{
+		"hash": videoHash,
+	}
+
+	// Define the update operation to set the new visibility
+	update := bson.M{
+		"$set": bson.M{
+			"visibility_type": visibility,
+		},
+	}
+
+	// Execute the update operation
+	result, err := r.DB_CONNECTION.Collection("Video").UpdateOne(ctx, filter, update)
+	if err != nil {
+		return fmt.Errorf("failed to update video visibility for hash %s: %w", videoHash, err)
+	}
+
+	// If no documents were matched, it means no video with that hash was found
+	if result.MatchedCount == 0 {
+		return fmt.Errorf("no video found with hash %s to update visibility", videoHash)
+	}
+
+	// If no documents were actually modified (i.e., the visibility was already the same)
+	if result.ModifiedCount == 0 {
+		return fmt.Errorf("video with hash %s already has the requested visibility", videoHash)
+	}
+
+	// Return nil if the operation was successful
+	return nil
+}
+
+func (r *VideoRepository) DeleteVideo(ctx context.Context, videoHash string) error {
+	// Construct filter to find the video by hash
+	filter := bson.M{
+		"hash": videoHash,
+	}
+
+	// Perform delete operation
+	result, err := r.DB_CONNECTION.Collection("Video").DeleteOne(ctx, filter)
+	if err != nil {
+		return fmt.Errorf("failed to delete video with hash %s: %w", videoHash, err)
+	}
+
+	// If no documents were deleted, it means the video wasn't found
+	if result.DeletedCount == 0 {
+		return fmt.Errorf("no video found with hash %s to delete", videoHash)
+	}
+
+	// Return nil if deletion was successful
+	return nil
 }

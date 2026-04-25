@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"strings"
-	"unicode"
 
 	log "github.com/sirupsen/logrus"
 
@@ -18,6 +17,7 @@ type VideoService struct {
 	VideoProcessingQueue interfaces.IVideoProcessingQueue
 	UserRepository       interfaces.IUserRepository
 	VideoRepository      interfaces.IVideoRepository
+	VectorStorage        interfaces.IVectorStorage
 }
 
 func (s *VideoService) CreateVideo(ctx context.Context, videoInfo entity.CreateVideo) (bool, error) {
@@ -92,13 +92,130 @@ func (s *VideoService) GetUserVideos(
 		offset = 0
 	}
 
-	videos, err := s.VideoRepository.GetUserVideos(ctx, authorUserID, searchPhrase, sortOptionEnum, videoCount, offset, userID == authorUserID)
+	userType, err := s.UserRepository.GetUserType(ctx, userID)
+
+	if err != nil {
+		log.WithError(err).WithField("userID", userID).Error("couldn't get user type")
+		return make([]entity.PreviewUserVideo, 0), customerrors.ErrInternal
+	}
+
+	isToShowPrivateVideo := userType.IsAdmin() || userID == authorUserID
+	videos, err := s.VideoRepository.GetUserVideos(ctx, authorUserID, searchPhrase, sortOptionEnum, videoCount, offset, isToShowPrivateVideo)
 	if err != nil {
 		log.WithError(err).WithField("authorID", authorUserID).Error("Couldn't get the user videos")
 		return make([]entity.PreviewUserVideo, 0), customerrors.ErrInternal
 	}
 
 	return videos, err
+}
+
+func (s *VideoService) DeleteVideo(ctx context.Context, videoHash string, userID string) error {
+	userType, err := s.UserRepository.GetUserType(ctx, userID)
+
+	if err != nil {
+		log.WithError(err).WithField("userID", userID).Error("couldn't get user type")
+		return customerrors.ErrInternal
+	}
+
+	if userType == entity.GuestUser {
+		return errors.New("no permission to delete the video")
+	}
+
+	videoInfo, err := s.VideoRepository.GetVideoInfo(ctx, videoHash)
+
+	if err != nil {
+		log.WithError(err).WithField("videoHash", videoHash).Error("couldn't get video info")
+		return customerrors.ErrInternal
+	}
+
+	if videoInfo.AuthorID == "" || videoInfo.AuthorID != userID {
+		return errors.New("no permission to delete the video")
+	}
+
+	// delete video thumbnail from object storage
+	err = s.ObjectStorage.DeleteVideoThumbnailObject(ctx, videoInfo.PreviewImageRef)
+	if err != nil {
+		log.WithError(err).WithField("thumbnailRef", videoInfo.PreviewImageRef).WithField("videoHash", videoHash).Error("couldn't remove the thumbnail from object storage")
+		return customerrors.ErrInternal
+	}
+
+	// delete the videos from object storage
+	for _, videoObjectRef := range videoInfo.AvailableQualities {
+		err = s.ObjectStorage.DeleteVideoObject(ctx, videoObjectRef)
+		if err != nil {
+			log.WithError(err).WithField("videoRef", videoObjectRef).WithField("videoHash", videoHash).Error("couldn't remove the video from object storage")
+			return customerrors.ErrInternal
+		}
+	}
+
+	// delete video from vector database
+	err = s.VectorStorage.DeleteVideo(ctx, videoInfo.ID)
+	if err != nil {
+		log.WithError(err).WithField("videoHash", videoHash).Error("Couldn't delete the video from the vector database")
+		return customerrors.ErrInternal
+	}
+
+	// delete video from the database
+	err = s.VideoRepository.DeleteVideo(ctx, videoHash)
+	if err != nil {
+		log.WithError(err).WithField("videoHash", videoHash).Error("Couldn't delete the video")
+		return customerrors.ErrInternal
+	}
+
+	return nil
+}
+
+func (s *VideoService) UpdateVideoVisibility(ctx context.Context, videoHash string, requestUserID string, desiredVisibility int) error {
+	userType, err := s.UserRepository.GetUserType(ctx, requestUserID)
+
+	if err != nil {
+		log.WithError(err).WithField("userID", requestUserID).Error("couldn't get user type")
+		return customerrors.ErrInternal
+	}
+
+	desiredVisibilityType := entity.VideoVisibilityType(desiredVisibility)
+	if !entity.IsValidVideoVisibility(desiredVisibilityType) || desiredVisibilityType == entity.VideoHiddenByAdmin {
+		return errors.New("invalid desired visibility state")
+	}
+
+	if userType == entity.GuestUser {
+		return errors.New("no permission to delete the video")
+	}
+
+	videoInfo, err := s.VideoRepository.GetVideoInfo(ctx, videoHash)
+
+	if err != nil {
+		log.WithError(err).WithField("videoHash", videoHash).Error("couldn't get video info")
+		return customerrors.ErrInternal
+	}
+
+	isAdmin := userType.IsAdmin()
+	isAllowedToChange := (videoInfo.AuthorID == requestUserID && videoInfo.AuthorID != "") || isAdmin
+
+	if !isAllowedToChange {
+		return errors.New("no permission to change the visibility of the video")
+	}
+
+	if videoInfo.IsIndecent {
+		return errors.New("cannot change the visibility of indecent video")
+	}
+
+	// non-admin wants to change the visbiility type
+	if videoInfo.VisibilityType == entity.VideoHiddenByAdmin && !isAdmin {
+		return errors.New("no permission to change the visibility of the video")
+	}
+
+	if isAdmin && desiredVisibilityType == entity.VideoPrivate {
+		desiredVisibilityType = entity.VideoHiddenByAdmin
+	}
+
+	err = s.VideoRepository.SetVideoVisibility(ctx, videoHash, desiredVisibilityType)
+	if err != nil {
+		log.WithError(err).WithField("videoHash", videoHash).Error("couldn't set video visibility")
+		return customerrors.ErrInternal
+	}
+
+	return nil
 }
 
 // ======================================================
@@ -162,20 +279,9 @@ func validateTimestamp(ts int) error {
 // TITLE RULES
 // -------------------------
 // - 10–100 chars
-// - ASCII only
-// - no ! # $
 func validateTitle(title string) error {
 	if len(title) < 10 || len(title) > 100 {
 		return errors.New("invalid title length")
-	}
-
-	for _, r := range title {
-		if r > unicode.MaxASCII {
-			return errors.New("title must be ASCII")
-		}
-		if strings.ContainsRune("!#$", r) {
-			return errors.New("invalid character in title")
-		}
 	}
 
 	return nil
@@ -185,8 +291,6 @@ func validateTitle(title string) error {
 // DESCRIPTION RULES
 // -------------------------
 // - 0–300 chars
-// - ASCII only
-// - no ! # $
 func validateDescription(desc string) error {
 	if len(desc) > 300 {
 		return errors.New("invalid description length")

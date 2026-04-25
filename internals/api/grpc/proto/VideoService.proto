@@ -50,7 +50,17 @@ message DeleteVideoRequest {
     string queryUserID = 2;
 }
 
-message DeleteVideoResponse = {
+message DeleteVideoResponse {
+    bool isSuccess = 1;
+}
+
+message UpdateVideoVisibilityRequest {
+    string videoHash = 1;
+    string queryUserID = 2;
+    int32 desiredVisibility = 3; 
+}
+
+message UpdateVideoVisibilityResponse {
     bool isSuccess = 1;
 }
 
@@ -64,4 +74,5 @@ service VideoService {
     rpc UploadVideo(UploadVideoRequest) returns (UploadVideoResponse);
     rpc GetUserVideos(GetUserVideosRequest) returns (GetUserVideosResponse); 
     rpc DeleteVideo(DeleteVideoRequest) returns (DeleteVideoResponse);
+    rpc UpdateVideoVisibility(UpdateVideoVisibilityRequest) returns (UpdateVideoVisibilityResponse);
 }

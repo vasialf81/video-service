@@ -12,4 +12,7 @@ type IVideoService interface {
 		userID, authorUserID, searchPhrase string,
 		sortOption, videoCount, offset int,
 	) ([]entity.PreviewUserVideo, error)
+
+	DeleteVideo(ctx context.Context, videoHash string, userID string) error
+	UpdateVideoVisibility(ctx context.Context, videoHash string, userID string, desiredVisbility int) error
 }

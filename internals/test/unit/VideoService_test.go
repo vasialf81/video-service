@@ -24,6 +24,17 @@ type MockObjectStorage struct {
 	ThumbnailExists bool
 }
 
+// DeleteVideoObject deletes a video object from the VIDEO_S3_BUCKET
+func (s *MockObjectStorage) DeleteVideoObject(ctx context.Context, videoKey string) error {
+	return nil
+}
+
+// DeleteVideoThumbnailObject deletes a video thumbnail object from the VIDEO_THUMBNAIL_S3_BUCKET
+func (s *MockObjectStorage) DeleteVideoThumbnailObject(ctx context.Context, thumbnailKey string) error {
+
+	return nil
+}
+
 func (m *MockObjectStorage) DoesObjectExist(ctx context.Context, bucketName, objectRef string) (bool, error) {
 	return true, nil
 }
@@ -58,6 +69,7 @@ func (m *MockVideoProcessingQueue) PushVideo(ctx context.Context, email string, 
 func longString(n int) string {
 	return strings.Repeat("a", n)
 }
+
 // MockUserRepository implements IUserRepository for testing purposes
 type MockUserRepository struct{}
 
@@ -66,11 +78,15 @@ func (m *MockUserRepository) GetUserEmail(ctx context.Context, userID string) (s
 	return "dummy@example.com", nil
 }
 
+func (m *MockUserRepository) GetUserType(context context.Context, userID string) (entity.UserType, error) {
+	return entity.AuthorizedUser, nil
+}
+
 func newService(os *MockObjectStorage, q *MockVideoProcessingQueue) *implementation.VideoService {
 	return &implementation.VideoService{
 		ObjectStorage:        os,
 		VideoProcessingQueue: q,
-		UserRepository: &MockUserRepository{},
+		UserRepository:       &MockUserRepository{},
 	}
 }
 
@@ -200,7 +216,7 @@ func TestCreateVideo_ValidFlow(t *testing.T) {
 		Description:       "valid description",
 		VideoRef:          "video-123",
 		VideoThumbnailRef: "thumb-123",
-		CreatedTimestamp: int(time.Now().Unix()),
+		CreatedTimestamp:  int(time.Now().Unix()),
 	}
 
 	ok, err := service.CreateVideo(ctx, video)

@@ -98,3 +98,54 @@ func (s *GRPCVideoService) GetUserVideos(
 		Videos: videoResponses,
 	}, nil
 }
+
+func (s *GRPCVideoService) DeleteVideo(
+	ctx context.Context,
+	req *pb.DeleteVideoRequest,
+) (*pb.DeleteVideoResponse, error) {
+	// Extract parameters from the gRPC request
+	videoHash := req.GetVideoHash()
+	queryUserID := req.GetQueryUserID()
+
+	// Call the service to delete the video
+	err := s.VideoService.DeleteVideo(ctx, videoHash, queryUserID)
+	if err != nil {
+		if err == customerrors.ErrInternal {
+			err = status.Error(codes.Internal, "Internal server error")
+		} else {
+			err = status.Error(codes.InvalidArgument, err.Error())
+		}
+		return nil, err
+	}
+
+	// Return the gRPC response
+	return &pb.DeleteVideoResponse{
+		IsSuccess: err == nil,
+	}, nil
+}
+
+func (s *GRPCVideoService) UpdateVideoVisibility(
+	ctx context.Context,
+	req *pb.UpdateVideoVisibilityRequest,
+) (*pb.UpdateVideoVisibilityResponse, error) {
+	// Extract parameters from the gRPC request
+	videoHash := req.GetVideoHash()
+	queryUserID := req.GetQueryUserID()
+	desiredVisibility := req.GetDesiredVisibility()
+
+	// Call the service to delete the video
+	err := s.VideoService.UpdateVideoVisibility(ctx, videoHash, queryUserID, int(desiredVisibility))
+	if err != nil {
+		if err == customerrors.ErrInternal {
+			err = status.Error(codes.Internal, "Internal server error")
+		} else {
+			err = status.Error(codes.InvalidArgument, err.Error())
+		}
+		return nil, err
+	}
+
+	// Return the gRPC response
+	return &pb.UpdateVideoVisibilityResponse{
+		IsSuccess: err == nil,
+	}, nil
+}

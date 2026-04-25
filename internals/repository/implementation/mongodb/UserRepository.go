@@ -3,6 +3,7 @@ package mongodb
 import (
 	"context"
 	"fmt"
+	"video-platform/video-service/internals/entity"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
@@ -39,4 +40,33 @@ func (r *UserRepository) GetUserEmail(ctx context.Context, userID string) (strin
 	}
 
 	return result.Email, nil
+}
+
+func (r *UserRepository) GetUserType(context context.Context, userID string) (entity.UserType, error) {
+	collection := r.DB_CONNECTION.Collection("User")
+
+	// Convert string ID to ObjectID
+	objectID, err := bson.ObjectIDFromHex(userID)
+	if err != nil {
+		return entity.GuestUser, fmt.Errorf("invalid userID: %w", err)
+	}
+
+	var result struct {
+		UserType int32 `bson:"user_type"`
+	}
+
+	// Query the user by ID
+	err = collection.FindOne(context, bson.M{"_id": objectID}).Decode(&result)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			// User not found
+			return entity.GuestUser, nil
+		}
+		// Any other DB error
+		return entity.GuestUser, err
+	}
+
+	userType := entity.UserType(result.UserType)
+
+	return userType, nil
 }

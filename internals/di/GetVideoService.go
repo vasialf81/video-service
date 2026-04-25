@@ -11,11 +11,13 @@ func GetVideoService(ctx context.Context, isDev bool) interfaces.IVideoService {
 	videoProcessingQueue := GetVideoProcessingQueue(ctx, isDev)
 	userRepository := GetUserRepository(ctx)
 	videoRepository := GetVideoRepository(ctx)
+	vectorStorage := GetVectorStorage(ctx)
 
 	return &implementation.VideoService{
 		ObjectStorage:        objectStorage,
 		VideoProcessingQueue: videoProcessingQueue,
 		UserRepository:       userRepository,
 		VideoRepository:      videoRepository,
+		VectorStorage:        vectorStorage,
 	}
 }

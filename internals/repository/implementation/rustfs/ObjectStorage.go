@@ -2,6 +2,7 @@ package rustfs
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	s3_di "video-platform/video-service/internals/di/S3"
@@ -34,7 +35,7 @@ func (s *ObjectStorage) DoesObjectExist(ctx context.Context, bucketName, objectR
 			client := s3_di.GetS3Client(ctx)
 			s.S3Client = client
 		}
-		
+
 		// In S3, missing object also returns error (commonly 404/NotFound)
 		return false, nil
 	}
@@ -50,4 +51,50 @@ func (s *ObjectStorage) DoesVideoObjectExist(ctx context.Context, videoRef strin
 // DoesVideoThumbnailExist checks if a thumbnail exists in VIDEO_THUMBNAIL_S3_BUCKET
 func (s *ObjectStorage) DoesVideoThumbnailExist(ctx context.Context, thumbnailRef string) (bool, error) {
 	return s.DoesObjectExist(ctx, VIDEO_THUMBNAIL_S3_BUCKET, thumbnailRef)
+}
+
+// DeleteVideoObject deletes a video object from the VIDEO_S3_BUCKET
+func (s *ObjectStorage) DeleteVideoObject(ctx context.Context, videoKey string) error {
+	// Check if the video exists before trying to delete
+	exists, err := s.DoesVideoObjectExist(ctx, videoKey)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		return nil // Video doesn't exist, nothing to delete
+	}
+
+	// Delete the object from the VIDEO_S3_BUCKET
+	_, err = s.S3Client.DeleteObject(ctx, &s3.DeleteObjectInput{
+		Bucket: aws.String(VIDEO_S3_BUCKET),
+		Key:    aws.String(videoKey),
+	})
+	if err != nil {
+		return fmt.Errorf("failed to delete video object: %w", err)
+	}
+
+	return nil
+}
+
+// DeleteVideoThumbnailObject deletes a video thumbnail object from the VIDEO_THUMBNAIL_S3_BUCKET
+func (s *ObjectStorage) DeleteVideoThumbnailObject(ctx context.Context, thumbnailKey string) error {
+	// Check if the thumbnail exists before trying to delete
+	exists, err := s.DoesVideoThumbnailExist(ctx, thumbnailKey)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		return nil // Thumbnail doesn't exist, nothing to delete
+	}
+
+	// Delete the object from the VIDEO_THUMBNAIL_S3_BUCKET
+	_, err = s.S3Client.DeleteObject(ctx, &s3.DeleteObjectInput{
+		Bucket: aws.String(VIDEO_THUMBNAIL_S3_BUCKET),
+		Key:    aws.String(thumbnailKey),
+	})
+	if err != nil {
+		return fmt.Errorf("failed to delete video thumbnail object: %w", err)
+	}
+
+	return nil
 }

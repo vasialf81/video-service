@@ -7,4 +7,8 @@ import (
 
 type IVideoRepository interface {
 	GetUserVideos(ctx context.Context, authorUserID, searchPhrase string, sortOption entity.VideoSortOption, videoCount, offset int, isToGetPrivate bool) ([]entity.PreviewUserVideo, error)
+	GetVideoInfo(ctx context.Context, videoHash string) (entity.VideoInfo, error)
+	GetVideoAuthorID(ctx context.Context, videoHash string) (string, error)
+	SetVideoVisibility(ctx context.Context, videoHash string, visibility entity.VideoVisibilityType) error
+	DeleteVideo(ctx context.Context, videoHash string) error
 }
