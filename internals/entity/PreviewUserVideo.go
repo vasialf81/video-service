@@ -10,4 +10,6 @@ type PreviewUserVideo struct {
 	VideoHash        string              `json:"videoHash,omitempty" bson:"hash,omitempty"`                 // Map to 'hash' in MongoDB
 	AuthorID         string              `json:"authorID,omitempty" bson:"authorID,omitempty"`
 	AuthorAvatar     string              `json:"AuthorAvatar"`
+	AuthorName       string
+	Duration         int
 }

@@ -88,8 +88,12 @@ func (s *GRPCVideoService) GetUserVideos(
 			Views:            int32(video.Views),
 			VisibilityType:   int32(video.VisibilityType),
 			VideoHash:        video.VideoHash,
-			AuthorID:         video.AuthorID,
-			AuthorAvatar:     video.AuthorAvatar,
+			Duration:         int32(video.Duration),
+			Author: &pb.VideoAuthor{
+				Id:     video.AuthorID,
+				Avatar: video.AuthorAvatar,
+				Name:   video.AuthorName,
+			},
 		}
 	}
 
@@ -175,4 +179,172 @@ func (s *GRPCVideoService) AddComment(ctx context.Context, req *pb.AddCommentReq
 	return &pb.AddCommentResponse{
 		IsSuccess: err != nil,
 	}, err
+}
+
+func (s *GRPCVideoService) GetVideo(ctx context.Context, req *pb.VideoInfoRequest) (*pb.VideoInfoResponse, error) {
+	video, err := s.VideoService.GetVideo(ctx, req)
+	if err != nil {
+		if err == customerrors.ErrInternal {
+			err = status.Error(codes.Internal, "Internal server error")
+		} else {
+			err = status.Error(codes.InvalidArgument, err.Error())
+		}
+		return nil, err
+	}
+
+	return video, err
+}
+
+func (s *GRPCVideoService) GetVideoRecommendations(ctx context.Context, req *pb.VideoRecommendationRequest) (*pb.VideoRecommendationResponse, error) {
+	recommendationVideos, err := s.VideoService.GetVideoRecommendations(ctx, req)
+	if err != nil {
+		if err == customerrors.ErrInternal {
+			err = status.Error(codes.Internal, "Internal server error")
+		} else {
+			err = status.Error(codes.InvalidArgument, err.Error())
+		}
+		return nil, err
+	}
+
+	return recommendationVideos, err
+}
+
+func (s *GRPCVideoService) GetVideoComments(ctx context.Context, req *pb.VideoCommentRequest) (*pb.VideoCommentResponse, error) {
+	videoComments, err := s.VideoService.GetVideoComments(ctx, req)
+	if err != nil {
+		if err == customerrors.ErrInternal {
+			err = status.Error(codes.Internal, "Internal server error")
+		} else {
+			err = status.Error(codes.InvalidArgument, err.Error())
+		}
+		return nil, err
+	}
+
+	return videoComments, err
+}
+
+func (s *GRPCVideoService) AddVideoReaction(ctx context.Context, req *pb.AddVideoReactionRequest) (*pb.AddVideoReactionResponse, error) {
+	res, err := s.VideoService.AddVideoReaction(ctx, req)
+	if err != nil {
+		if err == customerrors.ErrInternal {
+			err = status.Error(codes.Internal, "Internal server error")
+		} else {
+			err = status.Error(codes.InvalidArgument, err.Error())
+		}
+		return nil, err
+	}
+
+	return res, nil
+}
+
+func (s *GRPCVideoService) RemoveVideoReaction(ctx context.Context, req *pb.RemoveVideoReactionRequest) (*pb.RemoveVideoReactionResponse, error) {
+	res, err := s.VideoService.RemoveVideoReaction(ctx, req)
+	if err != nil {
+		if err == customerrors.ErrInternal {
+			err = status.Error(codes.Internal, "Internal server error")
+		} else {
+			err = status.Error(codes.InvalidArgument, err.Error())
+		}
+		return nil, err
+	}
+
+	return res, nil
+}
+
+func (s *GRPCVideoService) SubscribeToUser(ctx context.Context, req *pb.UserSubscribeRequest) (*pb.UserSubscribeResponse, error) {
+	res, err := s.VideoService.SubscribeToUser(ctx, req)
+	if err != nil {
+		if err == customerrors.ErrInternal {
+			err = status.Error(codes.Internal, "Internal server error")
+		} else {
+			err = status.Error(codes.InvalidArgument, err.Error())
+		}
+		return nil, err
+	}
+
+	return res, nil
+}
+
+func (s *GRPCVideoService) GetUserSubscriptionVideos(ctx context.Context, req *pb.UserSubscriptionVideosRequest) (*pb.UserSubscriptionVideosResponse, error) {
+	res, err := s.VideoService.GetUserSubscriptionVideos(ctx, req)
+	if err != nil {
+		if err == customerrors.ErrInternal {
+			err = status.Error(codes.Internal, "Internal server error")
+		} else {
+			err = status.Error(codes.InvalidArgument, err.Error())
+		}
+		return nil, err
+	}
+
+	return res, nil
+}
+
+func (s *GRPCVideoService) GetUserLikedVideos(ctx context.Context, req *pb.UserLikedVideosRequest) (*pb.UserLikedVideosResponse, error) {
+	res, err := s.VideoService.GetUserLikedVideos(ctx, req)
+	if err != nil {
+		if err == customerrors.ErrInternal {
+			err = status.Error(codes.Internal, "Internal server error")
+		} else {
+			err = status.Error(codes.InvalidArgument, err.Error())
+		}
+		return nil, err
+	}
+
+	return res, nil
+}
+
+func (s *GRPCVideoService) GetUserHistory(ctx context.Context, req *pb.UserHistoryVideosRequest) (*pb.UserHistoryVideosResponse, error) {
+	res, err := s.VideoService.GetUserHistory(ctx, req)
+	if err != nil {
+		if err == customerrors.ErrInternal {
+			err = status.Error(codes.Internal, "Internal server error")
+		} else {
+			err = status.Error(codes.InvalidArgument, err.Error())
+		}
+		return nil, err
+	}
+
+	return res, nil
+}
+
+func (s *GRPCVideoService) AddCommentReaction(ctx context.Context, req *pb.AddCommentReactionRequest) (*pb.AddCommentReactionResponse, error) {
+	res, err := s.VideoService.AddCommentReaction(ctx, req)
+	if err != nil {
+		if err == customerrors.ErrInternal {
+			err = status.Error(codes.Internal, "Internal server error")
+		} else {
+			err = status.Error(codes.InvalidArgument, err.Error())
+		}
+		return nil, err
+	}
+
+	return res, nil
+}
+
+func (s *GRPCVideoService) RemoveCommentReaction(ctx context.Context, req *pb.RemoveCommentReactionRequest) (*pb.RemoveCommentReactionResponse, error) {
+	res, err := s.VideoService.RemoveCommentReaction(ctx, req)
+	if err != nil {
+		if err == customerrors.ErrInternal {
+			err = status.Error(codes.Internal, "Internal server error")
+		} else {
+			err = status.Error(codes.InvalidArgument, err.Error())
+		}
+		return nil, err
+	}
+
+	return res, nil
+}
+
+func (s *GRPCVideoService) VideoSearch(ctx context.Context, req *pb.VideoSearchRequest) (*pb.VideoSearchResponse, error) {
+	res, err := s.VideoService.VideoSearch(ctx, req)
+	if err != nil {
+		if err == customerrors.ErrInternal {
+			err = status.Error(codes.Internal, "Internal server error")
+		} else {
+			err = status.Error(codes.InvalidArgument, err.Error())
+		}
+		return nil, err
+	}
+
+	return res, nil
 }

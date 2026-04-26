@@ -50,6 +50,7 @@ func TestGetUserVideos_ShouldReturnInsertedVideos(t *testing.T) {
 		VisibilityType:   entity.VideoPublic,
 		VideoHash:        "sample-video-hash",
 		AuthorID:         authorID,
+		Duration:         1000,
 	}
 
 	// Insert the video document directly into the database
@@ -62,6 +63,7 @@ func TestGetUserVideos_ShouldReturnInsertedVideos(t *testing.T) {
 		"visibility_type":   video.VisibilityType,
 		"hash":              video.VideoHash,
 		"preview_image_ref": video.ThumbnailSrc,
+		"duration":          video.Duration,
 	})
 	require.NoError(t, err)
 

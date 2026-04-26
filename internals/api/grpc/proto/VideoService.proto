@@ -38,6 +38,13 @@ message AddCommentResponse {
 message VideoInfoRequest {
     string videoHash = 1;
     string userID = 2;
+    int32 userType = 3;
+}
+
+message VideoAuthor {
+    string id = 1;
+    string avatar = 2;
+    string name = 3;
 }
 
 message VideoInfoResponse {
@@ -53,7 +60,8 @@ message VideoInfoResponse {
   string preview_image_ref = 9;
   string hash = 10;
   int32 duration = 11; // Duration in seconds
-  int32 userReaction = 12; 
+  int32 userReaction = 12;
+  VideoAuthor author = 13;
 }
 
 message PreviewUserVideo {
@@ -63,8 +71,8 @@ message PreviewUserVideo {
     int32 views = 4;
     int32 visibilityType = 5;  // Assuming VideoVisibilityType is int32 in the backend
     string videoHash = 6;
-    string authorID = 7;
-    string AuthorAvatar = 8;
+    VideoAuthor author = 7;
+    int32 duration = 8;
 }
 
 // GetUserVideos request message
@@ -126,12 +134,14 @@ message VideoComment {
   int32 like_count = 5;
   int32 dislike_count = 6;
   int64 timestamp = 7; // Unix timestamp
+  int32 userReaction = 8;
 }
 
 message VideoCommentRequest {
     string videoHash = 1;
     int32 offset = 2;
     int32 count = 3;
+    string userID = 4;
 }
 
 message VideoCommentResponse {
@@ -154,6 +164,25 @@ message RemoveVideoReactionRequest {
 }
 
 message RemoveVideoReactionResponse {
+    bool isSuccess = 1;
+}
+
+message AddCommentReactionRequest {
+    string commentID = 1;
+    string userID = 2;
+    int32 reactionID = 3;
+}
+
+message AddCommentReactionResponse {
+    bool isSuccess = 1;
+}
+
+message RemoveCommentReactionRequest {
+    string commentID = 1;
+    string userID = 2;
+}
+
+message RemoveCommentReactionResponse {
     bool isSuccess = 1;
 }
 
@@ -186,6 +215,27 @@ message UserLikedVideosResponse {
     repeated PreviewUserVideo videos = 1;
 }
 
+message UserHistoryVideosRequest { 
+    string userID = 1;
+    int32 offset = 2;
+    int32 count = 3;
+}
+
+message UserHistoryVideosResponse {
+    repeated PreviewUserVideo videos = 1;
+}
+
+message VideoSearchRequest {
+    string userID = 1;
+    string query = 2;
+    int32 offset = 3;
+    int32 count = 4;
+}
+
+message VideoSearchResponse {
+    repeated PreviewUserVideo videos = 1;
+}
+
 service VideoService {
     rpc UploadVideo(UploadVideoRequest) returns (UploadVideoResponse);
     rpc GetUserVideos(GetUserVideosRequest) returns (GetUserVideosResponse); 
@@ -200,4 +250,8 @@ service VideoService {
     rpc SubscribeToUser(UserSubscribeRequest) returns (UserSubscribeResponse);
     rpc GetUserSubscriptionVideos(UserSubscriptionVideosRequest) returns (UserSubscriptionVideosResponse);
     rpc GetUserLikedVideos(UserLikedVideosRequest) returns (UserLikedVideosResponse);
+    rpc GetUserHistory(UserHistoryVideosRequest) returns (UserHistoryVideosResponse);
+    rpc AddCommentReaction(AddCommentReactionRequest) returns (AddCommentReactionResponse);
+    rpc RemoveCommentReaction(RemoveCommentReactionRequest) returns (RemoveCommentReactionResponse);
+    rpc VideoSearch(VideoSearchRequest) returns (VideoSearchResponse);
 }

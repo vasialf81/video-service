@@ -3,10 +3,12 @@ package implementation
 import (
 	"context"
 	"errors"
-	"strings"
+	"strconv"
+	"time"
 
 	log "github.com/sirupsen/logrus"
 
+	"video-platform/video-service/internals/api/grpc/pb"
 	customerrors "video-platform/video-service/internals/customErrors"
 	"video-platform/video-service/internals/entity"
 	"video-platform/video-service/internals/repository/interfaces"
@@ -21,17 +23,13 @@ type VideoService struct {
 }
 
 func (s *VideoService) CreateVideo(ctx context.Context, videoInfo entity.CreateVideo) (bool, error) {
-	// -------------------------
 	// validate input
-	// -------------------------
-	if err := s.validate(videoInfo); err != nil {
+	if err := videoInfo.ValidateCreateVideoRequest(); err != nil {
 		log.Error("video validation failed: ", err)
 		return false, err
 	}
 
-	// -------------------------
 	// check video object existence
-	// -------------------------
 	videoExists, err := s.ObjectStorage.DoesVideoObjectExist(ctx, videoInfo.VideoRef)
 	if err != nil {
 		log.WithError(err).Error("failed to check video object")
@@ -41,16 +39,16 @@ func (s *VideoService) CreateVideo(ctx context.Context, videoInfo entity.CreateV
 		return false, errors.New("video was not found")
 	}
 
-	// -------------------------
 	// check thumbnail object existence
-	// -------------------------
-	thumbExists, err := s.ObjectStorage.DoesVideoThumbnailExist(ctx, videoInfo.VideoThumbnailRef)
-	if err != nil {
-		log.WithError(err).Error("failed to check thumbnail object")
-		return false, customerrors.ErrInternal
-	}
-	if !thumbExists {
-		return false, errors.New("thumbnail was not found")
+	if videoInfo.VideoThumbnailRef != "" {
+		thumbExists, err := s.ObjectStorage.DoesVideoThumbnailExist(ctx, videoInfo.VideoThumbnailRef)
+		if err != nil {
+			log.WithError(err).Error("failed to check thumbnail object")
+			return false, customerrors.ErrInternal
+		}
+		if !thumbExists {
+			return false, errors.New("thumbnail was not found")
+		}
 	}
 
 	userEmail, err := s.UserRepository.GetUserEmail(ctx, videoInfo.AuthorID)
@@ -59,9 +57,6 @@ func (s *VideoService) CreateVideo(ctx context.Context, videoInfo entity.CreateV
 		return false, customerrors.ErrInternal
 	}
 
-	// -------------------------
-	// push to processing queue
-	// -------------------------
 	err = s.VideoProcessingQueue.PushVideo(ctx, userEmail, videoInfo)
 	if err != nil {
 		log.WithError(err).Error("failed to push video to queue")
@@ -226,6 +221,10 @@ func (s *VideoService) UpdateVideoVisibility(ctx context.Context, videoHash stri
 }
 
 func (s *VideoService) AddComment(ctx context.Context, comment entity.AddComment) error {
+	if len(comment.Text) > 300 {
+		return errors.New("comment text is too big")
+	}
+
 	videoHash := comment.VideoHash
 	videoInfo, err := s.VideoRepository.GetVideoInfo(ctx, videoHash)
 
@@ -247,73 +246,121 @@ func (s *VideoService) AddComment(ctx context.Context, comment entity.AddComment
 	return nil
 }
 
-func (s *VideoService) validate(v entity.CreateVideo) error {
-	if err := validateTitle(v.Title); err != nil {
-		return err
+func (s *VideoService) GetVideo(ctx context.Context, videoReq *pb.VideoInfoRequest) (*pb.VideoInfoResponse, error) {
+	videoHash := videoReq.GetVideoHash()
+	userID := videoReq.GetUserID()
+	userType := entity.UserType(videoReq.UserType)
+
+	if !userType.IsValid() || videoHash == "" {
+		return &pb.VideoInfoResponse{}, errors.New("invalid parameters is given")
 	}
 
-	if err := validateDescription(v.Description); err != nil {
-		return err
+	videoInfo, err := s.VideoRepository.GetVideoInfo(ctx, videoHash)
+	if err != nil || videoInfo.AuthorID == "" {
+		log.WithError(err).WithField("videoHash", videoHash).Error("couldn't get video info")
+		return &pb.VideoInfoResponse{}, errors.New("video doesn't exist")
 	}
 
-	if err := validateTimestamp(v.CreatedTimestamp); err != nil {
-		return err
+	// the video is indecent or not public, and it's not the admin or author
+	if (videoInfo.IsIndecent || videoInfo.VisibilityType != entity.VideoPublic) && userID != videoInfo.AuthorID && !userType.IsAdmin() {
+		return &pb.VideoInfoResponse{}, errors.New("video doesn't exist")
 	}
 
-	if err := validateVideoRef(v.VideoRef); err != nil {
-		return err
+	userReaction := entity.NO_REACTION
+	if userType != entity.GuestUser {
+		// user is allowed to see the video
+		userReaction, err = s.VideoRepository.GetUsersVideoReaction(ctx, videoHash, userID)
+		if err != nil {
+			log.WithError(err).WithField("videoHash", videoHash).Error("couldn't get user reaction on video")
+			return &pb.VideoInfoResponse{}, customerrors.ErrInternal
+		}
+
+		// add video to user history
+		err = s.VideoRepository.AddVideoToUserHistory(ctx, videoHash, userID, int(time.Now().Unix()))
+		if err != nil {
+			log.WithError(err).WithField("videoHash", videoHash).Error("couldn't add video into user watch history")
+			return &pb.VideoInfoResponse{}, customerrors.ErrInternal
+		}
 	}
 
-	if err := validateThumbnailRef(v.VideoThumbnailRef); err != nil {
-		return err
+	err = s.VideoRepository.IncreaseVideoViewCount(ctx, videoHash)
+	if err != nil {
+		log.WithError(err).WithField("videoHash", videoHash).Error("couldn't increase video's view count")
+		return &pb.VideoInfoResponse{}, customerrors.ErrInternal
 	}
 
-	return nil
+	qualities := make(map[int32]string)
+	for _, v := range videoInfo.AvailableQualities {
+		// You might need strconv.Atoi(k) if your map keys are strings representing numbers
+		valInt, _ := strconv.Atoi(v)
+		qualities[int32(valInt)] = v // Replace '0' with appropriate logic for your quality keys
+	}
+
+	// Convert Titles from map[int]string to map[int32]string
+	titles := make(map[int32]string)
+	for k, v := range videoInfo.Titles {
+		titles[int32(k)] = v
+	}
+
+	return &pb.VideoInfoResponse{
+		Timestamp:       int64(videoInfo.Timestamp),
+		LikeCount:       int32(videoInfo.LikeCount),
+		DislikeCount:    int32(videoInfo.DislikeCount),
+		CommentCount:    int32(videoInfo.CommentCount),
+		Qualities:       qualities,
+		Description:     videoInfo.Description,
+		Titles:          titles,
+		ViewsCount:      int64(videoInfo.ViewsCount),
+		PreviewImageRef: videoInfo.PreviewImageRef,
+		Hash:            videoInfo.Hash,
+		Duration:        int32(videoInfo.Duration),
+		UserReaction:    int32(userReaction),
+		Author: &pb.VideoAuthor{
+			Id:     videoInfo.AuthorID,
+			Avatar: videoInfo.AuthorAvatar,
+			Name:   videoInfo.AuthorName,
+		},
+	}, nil
+}
+func (s *VideoService) GetVideoComments(ctx context.Context, req *pb.VideoCommentRequest) (*pb.VideoCommentResponse, error) {
+	panic("")
+}
+func (s *VideoService) GetVideoRecommendations(ctx context.Context, req *pb.VideoRecommendationRequest) (*pb.VideoRecommendationResponse, error) {
+	panic("")
 }
 
-func validateVideoRef(ref string) error {
-	if strings.TrimSpace(ref) == "" {
-		return errors.New("video reference is required")
-	}
-
-	return nil
+func (s *VideoService) AddVideoReaction(ctx context.Context, req *pb.AddVideoReactionRequest) (*pb.AddVideoReactionResponse, error) {
+	panic("")
 }
 
-func validateThumbnailRef(ref string) error {
-	ref = strings.TrimSpace(ref)
-
-	if ref == "" {
-		return nil // optional field
-	}
-
-	if len(ref) > 200 {
-		return errors.New("thumbnail reference too long")
-	}
-
-	return nil
+func (s *VideoService) RemoveVideoReaction(ctx context.Context, req *pb.RemoveVideoReactionRequest) (*pb.RemoveVideoReactionResponse, error) {
+	panic("")
 }
 
-func validateTimestamp(ts int) error {
-	if ts <= 0 {
-		return errors.New("created timestamp must be greater than zero")
-	}
-	return nil
+func (s *VideoService) SubscribeToUser(ctx context.Context, req *pb.UserSubscribeRequest) (*pb.UserSubscribeResponse, error) {
+	panic("")
 }
 
-// - 10–100 chars
-func validateTitle(title string) error {
-	if len(title) < 10 || len(title) > 100 {
-		return errors.New("invalid title length")
-	}
-
-	return nil
+func (s *VideoService) GetUserSubscriptionVideos(ctx context.Context, req *pb.UserSubscriptionVideosRequest) (*pb.UserSubscriptionVideosResponse, error) {
+	panic("")
 }
 
-// - 0–300 chars
-func validateDescription(desc string) error {
-	if len(desc) > 500 {
-		return errors.New("invalid description length")
-	}
+func (s *VideoService) GetUserLikedVideos(ctx context.Context, req *pb.UserLikedVideosRequest) (*pb.UserLikedVideosResponse, error) {
+	panic("")
+}
 
-	return nil
+func (s *VideoService) GetUserHistory(ctx context.Context, req *pb.UserHistoryVideosRequest) (*pb.UserHistoryVideosResponse, error) {
+	panic("")
+}
+
+func (s *VideoService) AddCommentReaction(ctx context.Context, req *pb.AddCommentReactionRequest) (*pb.AddCommentReactionResponse, error) {
+	panic("")
+}
+
+func (s *VideoService) RemoveCommentReaction(ctx context.Context, req *pb.RemoveCommentReactionRequest) (*pb.RemoveCommentReactionResponse, error) {
+	panic("")
+}
+
+func (s *VideoService) VideoSearch(ctx context.Context, req *pb.VideoSearchRequest) (*pb.VideoSearchResponse, error) {
+	panic("")
 }

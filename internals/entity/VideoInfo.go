@@ -4,6 +4,8 @@ package entity
 type VideoInfo struct {
 	ID                 string
 	AuthorID           string
+	AuthorAvatar       string
+	AuthorName         string
 	Timestamp          int
 	LikeCount          int
 	DislikeCount       int

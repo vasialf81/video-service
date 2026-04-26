@@ -32,6 +32,10 @@ const (
 	VideoService_SubscribeToUser_FullMethodName           = "/videoservice.VideoService/SubscribeToUser"
 	VideoService_GetUserSubscriptionVideos_FullMethodName = "/videoservice.VideoService/GetUserSubscriptionVideos"
 	VideoService_GetUserLikedVideos_FullMethodName        = "/videoservice.VideoService/GetUserLikedVideos"
+	VideoService_GetUserHistory_FullMethodName            = "/videoservice.VideoService/GetUserHistory"
+	VideoService_AddCommentReaction_FullMethodName        = "/videoservice.VideoService/AddCommentReaction"
+	VideoService_RemoveCommentReaction_FullMethodName     = "/videoservice.VideoService/RemoveCommentReaction"
+	VideoService_VideoSearch_FullMethodName               = "/videoservice.VideoService/VideoSearch"
 )
 
 // VideoServiceClient is the client API for VideoService service.
@@ -51,6 +55,10 @@ type VideoServiceClient interface {
 	SubscribeToUser(ctx context.Context, in *UserSubscribeRequest, opts ...grpc.CallOption) (*UserSubscribeResponse, error)
 	GetUserSubscriptionVideos(ctx context.Context, in *UserSubscriptionVideosRequest, opts ...grpc.CallOption) (*UserSubscriptionVideosResponse, error)
 	GetUserLikedVideos(ctx context.Context, in *UserLikedVideosRequest, opts ...grpc.CallOption) (*UserLikedVideosResponse, error)
+	GetUserHistory(ctx context.Context, in *UserHistoryVideosRequest, opts ...grpc.CallOption) (*UserHistoryVideosResponse, error)
+	AddCommentReaction(ctx context.Context, in *AddCommentReactionRequest, opts ...grpc.CallOption) (*AddCommentReactionResponse, error)
+	RemoveCommentReaction(ctx context.Context, in *RemoveCommentReactionRequest, opts ...grpc.CallOption) (*RemoveCommentReactionResponse, error)
+	VideoSearch(ctx context.Context, in *VideoSearchRequest, opts ...grpc.CallOption) (*VideoSearchResponse, error)
 }
 
 type videoServiceClient struct {
@@ -191,6 +199,46 @@ func (c *videoServiceClient) GetUserLikedVideos(ctx context.Context, in *UserLik
 	return out, nil
 }
 
+func (c *videoServiceClient) GetUserHistory(ctx context.Context, in *UserHistoryVideosRequest, opts ...grpc.CallOption) (*UserHistoryVideosResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserHistoryVideosResponse)
+	err := c.cc.Invoke(ctx, VideoService_GetUserHistory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *videoServiceClient) AddCommentReaction(ctx context.Context, in *AddCommentReactionRequest, opts ...grpc.CallOption) (*AddCommentReactionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AddCommentReactionResponse)
+	err := c.cc.Invoke(ctx, VideoService_AddCommentReaction_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *videoServiceClient) RemoveCommentReaction(ctx context.Context, in *RemoveCommentReactionRequest, opts ...grpc.CallOption) (*RemoveCommentReactionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RemoveCommentReactionResponse)
+	err := c.cc.Invoke(ctx, VideoService_RemoveCommentReaction_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *videoServiceClient) VideoSearch(ctx context.Context, in *VideoSearchRequest, opts ...grpc.CallOption) (*VideoSearchResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(VideoSearchResponse)
+	err := c.cc.Invoke(ctx, VideoService_VideoSearch_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // VideoServiceServer is the server API for VideoService service.
 // All implementations must embed UnimplementedVideoServiceServer
 // for forward compatibility.
@@ -208,6 +256,10 @@ type VideoServiceServer interface {
 	SubscribeToUser(context.Context, *UserSubscribeRequest) (*UserSubscribeResponse, error)
 	GetUserSubscriptionVideos(context.Context, *UserSubscriptionVideosRequest) (*UserSubscriptionVideosResponse, error)
 	GetUserLikedVideos(context.Context, *UserLikedVideosRequest) (*UserLikedVideosResponse, error)
+	GetUserHistory(context.Context, *UserHistoryVideosRequest) (*UserHistoryVideosResponse, error)
+	AddCommentReaction(context.Context, *AddCommentReactionRequest) (*AddCommentReactionResponse, error)
+	RemoveCommentReaction(context.Context, *RemoveCommentReactionRequest) (*RemoveCommentReactionResponse, error)
+	VideoSearch(context.Context, *VideoSearchRequest) (*VideoSearchResponse, error)
 	mustEmbedUnimplementedVideoServiceServer()
 }
 
@@ -256,6 +308,18 @@ func (UnimplementedVideoServiceServer) GetUserSubscriptionVideos(context.Context
 }
 func (UnimplementedVideoServiceServer) GetUserLikedVideos(context.Context, *UserLikedVideosRequest) (*UserLikedVideosResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetUserLikedVideos not implemented")
+}
+func (UnimplementedVideoServiceServer) GetUserHistory(context.Context, *UserHistoryVideosRequest) (*UserHistoryVideosResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetUserHistory not implemented")
+}
+func (UnimplementedVideoServiceServer) AddCommentReaction(context.Context, *AddCommentReactionRequest) (*AddCommentReactionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AddCommentReaction not implemented")
+}
+func (UnimplementedVideoServiceServer) RemoveCommentReaction(context.Context, *RemoveCommentReactionRequest) (*RemoveCommentReactionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RemoveCommentReaction not implemented")
+}
+func (UnimplementedVideoServiceServer) VideoSearch(context.Context, *VideoSearchRequest) (*VideoSearchResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method VideoSearch not implemented")
 }
 func (UnimplementedVideoServiceServer) mustEmbedUnimplementedVideoServiceServer() {}
 func (UnimplementedVideoServiceServer) testEmbeddedByValue()                      {}
@@ -512,6 +576,78 @@ func _VideoService_GetUserLikedVideos_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _VideoService_GetUserHistory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UserHistoryVideosRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VideoServiceServer).GetUserHistory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VideoService_GetUserHistory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VideoServiceServer).GetUserHistory(ctx, req.(*UserHistoryVideosRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VideoService_AddCommentReaction_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AddCommentReactionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VideoServiceServer).AddCommentReaction(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VideoService_AddCommentReaction_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VideoServiceServer).AddCommentReaction(ctx, req.(*AddCommentReactionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VideoService_RemoveCommentReaction_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RemoveCommentReactionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VideoServiceServer).RemoveCommentReaction(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VideoService_RemoveCommentReaction_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VideoServiceServer).RemoveCommentReaction(ctx, req.(*RemoveCommentReactionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VideoService_VideoSearch_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VideoSearchRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VideoServiceServer).VideoSearch(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VideoService_VideoSearch_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VideoServiceServer).VideoSearch(ctx, req.(*VideoSearchRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // VideoService_ServiceDesc is the grpc.ServiceDesc for VideoService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -570,6 +706,22 @@ var VideoService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetUserLikedVideos",
 			Handler:    _VideoService_GetUserLikedVideos_Handler,
+		},
+		{
+			MethodName: "GetUserHistory",
+			Handler:    _VideoService_GetUserHistory_Handler,
+		},
+		{
+			MethodName: "AddCommentReaction",
+			Handler:    _VideoService_AddCommentReaction_Handler,
+		},
+		{
+			MethodName: "RemoveCommentReaction",
+			Handler:    _VideoService_RemoveCommentReaction_Handler,
+		},
+		{
+			MethodName: "VideoSearch",
+			Handler:    _VideoService_VideoSearch_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

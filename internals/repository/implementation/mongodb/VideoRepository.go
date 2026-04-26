@@ -2,6 +2,7 @@ package mongodb
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"video-platform/video-service/internals/entity"
 
@@ -35,33 +36,36 @@ func createSearchFilter(searchPhrase string) []bson.M {
 	return titleConditions
 }
 
-func (r *VideoRepository) GetUserAvatar(ctx context.Context, userID string) (string, error) {
+type UserPreviewView struct {
+	Avatar string `bson:"avatar_img_ref"`
+	Name   string `bson:"username"`
+}
+
+func (r *VideoRepository) GetUserView(ctx context.Context, userID string) (UserPreviewView, error) {
 	collection := r.DB_CONNECTION.Collection("User")
 
 	// Convert string ID to ObjectID
 	objectID, err := bson.ObjectIDFromHex(userID)
 	if err != nil {
 		// Invalid ID format
-		return "", nil
+		return UserPreviewView{}, nil
 	}
 
 	// Struct to hold MongoDB result
-	var result struct {
-		AvatarRef string `bson:"avatar_img_ref"`
-	}
+	var result UserPreviewView
 
 	// Query the user by ID
 	err = collection.FindOne(ctx, bson.M{"_id": objectID}).Decode(&result)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			// User not found
-			return "", nil
+			return UserPreviewView{}, nil
 		}
 		// Any other DB error
-		return "", err
+		return UserPreviewView{}, err
 	}
 
-	return result.AvatarRef, nil
+	return result, nil
 }
 
 func (r *VideoRepository) GetUserVideos(ctx context.Context, authorUserID, searchPhrase string, sortOption entity.VideoSortOption, videoCount, offset int, isToGetPrivate bool) ([]entity.PreviewUserVideo, error) {
@@ -74,7 +78,7 @@ func (r *VideoRepository) GetUserVideos(ctx context.Context, authorUserID, searc
 		return videos, fmt.Errorf("invalid authorUserID: %w", err)
 	}
 
-	userAvatar, err := r.GetUserAvatar(ctx, authorUserID)
+	userView, err := r.GetUserView(ctx, authorUserID)
 	if err != nil {
 		return videos, err
 	}
@@ -150,7 +154,9 @@ func (r *VideoRepository) GetUserVideos(ctx context.Context, authorUserID, searc
 			VisibilityType:   entity.VideoVisibilityType(rawVideo["visibility_type"].(int32)),
 			VideoHash:        rawVideo["hash"].(string),
 			AuthorID:         authorUserID,
-			AuthorAvatar:     userAvatar,
+			AuthorAvatar:     userView.Avatar,
+			AuthorName:       userView.Name,
+			Duration:         int(rawVideo["duration"].(int32)),
 		}
 
 		// Add to the videos slice
@@ -207,6 +213,11 @@ func (r *VideoRepository) GetVideoInfo(ctx context.Context, videoHash string) (e
 		return videoInfo, fmt.Errorf("failed to find video with hash %s: %w", videoHash, err)
 	}
 
+	userView, err := r.GetUserView(ctx, videoInfoBSON.AuthorID)
+	if err != nil {
+		return entity.VideoInfo{}, err
+	}
+
 	// Convert internal BSON struct to the entity.VideoInfo
 	videoInfo = entity.VideoInfo{
 		ID:                 videoInfoBSON.ID.Hex(),
@@ -225,6 +236,8 @@ func (r *VideoRepository) GetVideoInfo(ctx context.Context, videoHash string) (e
 		Lang:               videoInfoBSON.Lang,
 		Duration:           videoInfoBSON.Duration,
 		VideoEmbeddings:    videoInfoBSON.VideoEmbeddings,
+		AuthorAvatar:       userView.Avatar,
+		AuthorName:         userView.Name,
 	}
 
 	// Convert Titles map from map[string]string to map[int]string
@@ -347,4 +360,87 @@ func (r *VideoRepository) AddComment(ctx context.Context, comment entity.AddComm
 	}
 
 	return nil
+}
+
+func (r *VideoRepository) GetUsersVideoReaction(ctx context.Context, videoHash, userID string) (entity.UserReaction, error) {
+	collection := r.DB_CONNECTION.Collection("video_reactions")
+
+	// Define a local struct to decode the result
+	var result struct {
+		ReactionType int32 `bson:"reaction_type"`
+	}
+
+	// Filter by video_id (hash) and user_id
+	filter := bson.M{
+		"video_id": videoHash,
+		"user_id":  userID,
+	}
+
+	err := collection.FindOne(ctx, filter).Decode(&result)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			// If no record exists, the user hasn't reacted
+			return entity.NO_REACTION, nil
+		}
+		return entity.NO_REACTION, err
+	}
+
+	// Convert the int32 from DB to our entity enum
+	return entity.UserReaction(result.ReactionType), nil
+}
+
+func (r *VideoRepository) IncreaseVideoViewCount(ctx context.Context, videoHash string) error {
+	collection := r.DB_CONNECTION.Collection("Video")
+
+	// Filter by the unique hash of the video
+	filter := bson.M{"hash": videoHash}
+
+	// Use $inc to atomically increment the views_count field by 1
+	update := bson.M{
+		"$inc": bson.M{
+			"views_count": 1,
+		},
+	}
+
+	result, err := collection.UpdateOne(ctx, filter, update)
+	if err != nil {
+		return err
+	}
+
+	if result.MatchedCount == 0 {
+		return errors.New("video not found")
+	}
+
+	return nil
+}
+
+func (r *VideoRepository) AddVideoToUserHistory(ctx context.Context, videoHash, userID string, timestamp int) error {
+	collection := r.DB_CONNECTION.Collection("UserWatchHistory")
+
+	// 1. Find the most recent video in the user's history
+	var lastEntry struct {
+		VideoHash string `bson:"video_hash"`
+	}
+
+	opts := options.FindOne().SetSort(bson.D{{Key: "timestamp", Value: -1}})
+	err := collection.FindOne(ctx, bson.M{"user_id": userID}, opts).Decode(&lastEntry)
+
+	// 2. Check if we should skip the insertion
+	// If no document is found (mongo.ErrNoDocuments), it's the user's first video, so we proceed.
+	if err == nil && lastEntry.VideoHash == videoHash {
+		// The previous video is the same as the current one; do nothing.
+		return nil
+	} else if err != nil && err != mongo.ErrNoDocuments {
+		// An actual database error occurred
+		return err
+	}
+
+	// 3. Insert the new record
+	_, err = collection.InsertOne(ctx, bson.M{
+		"user_id":    userID,
+		"video_hash": videoHash,
+		"timestamp":  timestamp,
+	})
+
+	return err
 }
