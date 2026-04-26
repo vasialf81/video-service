@@ -225,9 +225,27 @@ func (s *VideoService) UpdateVideoVisibility(ctx context.Context, videoHash stri
 	return nil
 }
 
-// ======================================================
-// VALIDATION LAYER
-// ======================================================
+func (s *VideoService) AddComment(ctx context.Context, comment entity.AddComment) error {
+	videoHash := comment.VideoHash
+	videoInfo, err := s.VideoRepository.GetVideoInfo(ctx, videoHash)
+
+	if err != nil {
+		log.WithError(err).WithField("videoHash", videoHash).Error("couldn't get video info")
+		return errors.New("video doesn't exist")
+	}
+
+	if videoInfo.ID == "" {
+		return errors.New("video wasn't found")
+	}
+
+	err = s.VideoRepository.AddComment(ctx, comment)
+	if err != nil {
+		log.WithError(err).WithField("videoHash", videoHash).WithField("userID", comment.AuthorID).Error("couldn't add a comment to the video")
+		return customerrors.ErrInternal
+	}
+
+	return nil
+}
 
 func (s *VideoService) validate(v entity.CreateVideo) error {
 	if err := validateTitle(v.Title); err != nil {
@@ -282,9 +300,6 @@ func validateTimestamp(ts int) error {
 	return nil
 }
 
-// -------------------------
-// TITLE RULES
-// -------------------------
 // - 10–100 chars
 func validateTitle(title string) error {
 	if len(title) < 10 || len(title) > 100 {
@@ -294,12 +309,9 @@ func validateTitle(title string) error {
 	return nil
 }
 
-// -------------------------
-// DESCRIPTION RULES
-// -------------------------
 // - 0–300 chars
 func validateDescription(desc string) error {
-	if len(desc) > 300 {
+	if len(desc) > 500 {
 		return errors.New("invalid description length")
 	}
 

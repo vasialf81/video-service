@@ -149,3 +149,30 @@ func (s *GRPCVideoService) UpdateVideoVisibility(
 		IsSuccess: err == nil,
 	}, nil
 }
+
+func (s *GRPCVideoService) AddComment(ctx context.Context, req *pb.AddCommentRequest) (*pb.AddCommentResponse, error) {
+	// Convert gRPC request to entity
+	comment := entity.AddComment{
+		AuthorID:      req.GetAuthorID(),
+		VideoHash:     req.GetVideoHash(),
+		Text:          req.GetText(),
+		Timestamp:     req.GetTimestamp(),
+		ParentComment: req.GetParentComment(),
+	}
+
+	// Save to repository
+	err := s.VideoService.AddComment(ctx, comment)
+	if err != nil {
+		if err == customerrors.ErrInternal {
+			err = status.Error(codes.Internal, "Internal server error")
+		} else {
+			err = status.Error(codes.InvalidArgument, err.Error())
+		}
+		return nil, err
+	}
+
+	// Return empty response
+	return &pb.AddCommentResponse{
+		IsSuccess: err != nil,
+	}, err
+}

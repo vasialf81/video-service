@@ -23,7 +23,39 @@ message VideoTitles {
     int32 langCode = 2;
 }
 
-// Define PreviewUserVideo message to match the structure of the response
+message AddCommentRequest {
+    string authorID = 1;
+    string videoHash = 2;
+    string text = 3;
+    int64 timestamp = 4;
+    string parentComment = 5;
+}
+
+message AddCommentResponse {
+    bool isSuccess = 1;
+}
+
+message VideoInfoRequest {
+    string videoHash = 1;
+    string userID = 2;
+}
+
+message VideoInfoResponse {
+  int64 timestamp = 1;       // Unix timestamp
+  int32 like_count = 2;
+  int32 dislike_count = 3;
+  int32 comment_count = 4;
+  map<int32, string> qualities = 5;
+  string description = 6;
+  // Map index or language/version to title
+  map<int32, string> titles = 7;
+  int64 views_count = 8;
+  string preview_image_ref = 9;
+  string hash = 10;
+  int32 duration = 11; // Duration in seconds
+  int32 userReaction = 12; 
+}
+
 message PreviewUserVideo {
     repeated VideoTitles titles = 1;
     string thumbnailSrc = 2;
@@ -66,13 +98,106 @@ message UpdateVideoVisibilityResponse {
 
 // GetUserVideos response message
 message GetUserVideosResponse {
-    repeated PreviewUserVideo videos = 1;   // A list of PreviewUserVideo objects
+    repeated PreviewUserVideo videos = 1;
 }
 
-// Service definition
+message VideoRecommendationRequest {
+    string userID = 1;
+    string currentVideoHash = 2;
+    int32 offset = 3;
+}
+
+message VideoRecommendationResponse {
+    repeated PreviewUserVideo videos = 1; 
+}
+
+// Nested message for the user
+message User {
+    string name = 1;
+    string id = 2;
+    string thumbnail_src = 3; // snake_case for protobuf convention
+}
+
+message VideoComment {
+  string id = 1;
+  User user = 2;
+  string parentComment = 3;
+  string text = 4;
+  int32 like_count = 5;
+  int32 dislike_count = 6;
+  int64 timestamp = 7; // Unix timestamp
+}
+
+message VideoCommentRequest {
+    string videoHash = 1;
+    int32 offset = 2;
+    int32 count = 3;
+}
+
+message VideoCommentResponse {
+    repeated VideoComment comments = 1;
+}
+
+message AddVideoReactionRequest {
+    string videoHash = 1;
+    string userID = 2;
+    int32 reaction = 3;
+}
+
+message AddVideoReactionResponse {
+    bool isSuccess = 1;
+}
+
+message RemoveVideoReactionRequest {
+    string videoHash = 1;
+    string userID = 2;
+}
+
+message RemoveVideoReactionResponse {
+    bool isSuccess = 1;
+}
+
+message UserSubscribeRequest {
+    string userID = 1;
+    string subscriptionUserID = 2;
+}
+
+message UserSubscribeResponse {
+    bool isSuccess = 1;
+}
+
+message UserSubscriptionVideosRequest {
+    string userID = 1;
+    int32 offset = 2;
+    int32 count = 3;
+}
+
+message UserSubscriptionVideosResponse {
+    repeated PreviewUserVideo videos = 1;
+}
+
+message UserLikedVideosRequest {
+    string userID = 1;
+    int32 offset = 2;
+    int32 count = 3;
+}
+
+message UserLikedVideosResponse {
+    repeated PreviewUserVideo videos = 1;
+}
+
 service VideoService {
     rpc UploadVideo(UploadVideoRequest) returns (UploadVideoResponse);
     rpc GetUserVideos(GetUserVideosRequest) returns (GetUserVideosResponse); 
     rpc DeleteVideo(DeleteVideoRequest) returns (DeleteVideoResponse);
     rpc UpdateVideoVisibility(UpdateVideoVisibilityRequest) returns (UpdateVideoVisibilityResponse);
+    rpc AddComment(AddCommentRequest) returns (AddCommentResponse);
+    rpc GetVideo(VideoInfoRequest) returns (VideoInfoResponse);
+    rpc GetVideoRecommendations(VideoRecommendationRequest) returns (VideoRecommendationResponse);
+    rpc GetVideoComments(VideoCommentRequest) returns (VideoCommentResponse);
+    rpc AddVideoReaction(AddVideoReactionRequest) returns (AddVideoReactionResponse);
+    rpc RemoveVideoReaction(RemoveVideoReactionRequest) returns (RemoveVideoReactionResponse);
+    rpc SubscribeToUser(UserSubscribeRequest) returns (UserSubscribeResponse);
+    rpc GetUserSubscriptionVideos(UserSubscriptionVideosRequest) returns (UserSubscriptionVideosResponse);
+    rpc GetUserLikedVideos(UserLikedVideosRequest) returns (UserLikedVideosResponse);
 }

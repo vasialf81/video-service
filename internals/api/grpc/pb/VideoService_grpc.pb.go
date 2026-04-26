@@ -19,22 +19,38 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	VideoService_UploadVideo_FullMethodName           = "/videoservice.VideoService/UploadVideo"
-	VideoService_GetUserVideos_FullMethodName         = "/videoservice.VideoService/GetUserVideos"
-	VideoService_DeleteVideo_FullMethodName           = "/videoservice.VideoService/DeleteVideo"
-	VideoService_UpdateVideoVisibility_FullMethodName = "/videoservice.VideoService/UpdateVideoVisibility"
+	VideoService_UploadVideo_FullMethodName               = "/videoservice.VideoService/UploadVideo"
+	VideoService_GetUserVideos_FullMethodName             = "/videoservice.VideoService/GetUserVideos"
+	VideoService_DeleteVideo_FullMethodName               = "/videoservice.VideoService/DeleteVideo"
+	VideoService_UpdateVideoVisibility_FullMethodName     = "/videoservice.VideoService/UpdateVideoVisibility"
+	VideoService_AddComment_FullMethodName                = "/videoservice.VideoService/AddComment"
+	VideoService_GetVideo_FullMethodName                  = "/videoservice.VideoService/GetVideo"
+	VideoService_GetVideoRecommendations_FullMethodName   = "/videoservice.VideoService/GetVideoRecommendations"
+	VideoService_GetVideoComments_FullMethodName          = "/videoservice.VideoService/GetVideoComments"
+	VideoService_AddVideoReaction_FullMethodName          = "/videoservice.VideoService/AddVideoReaction"
+	VideoService_RemoveVideoReaction_FullMethodName       = "/videoservice.VideoService/RemoveVideoReaction"
+	VideoService_SubscribeToUser_FullMethodName           = "/videoservice.VideoService/SubscribeToUser"
+	VideoService_GetUserSubscriptionVideos_FullMethodName = "/videoservice.VideoService/GetUserSubscriptionVideos"
+	VideoService_GetUserLikedVideos_FullMethodName        = "/videoservice.VideoService/GetUserLikedVideos"
 )
 
 // VideoServiceClient is the client API for VideoService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-//
-// Service definition
 type VideoServiceClient interface {
 	UploadVideo(ctx context.Context, in *UploadVideoRequest, opts ...grpc.CallOption) (*UploadVideoResponse, error)
 	GetUserVideos(ctx context.Context, in *GetUserVideosRequest, opts ...grpc.CallOption) (*GetUserVideosResponse, error)
 	DeleteVideo(ctx context.Context, in *DeleteVideoRequest, opts ...grpc.CallOption) (*DeleteVideoResponse, error)
 	UpdateVideoVisibility(ctx context.Context, in *UpdateVideoVisibilityRequest, opts ...grpc.CallOption) (*UpdateVideoVisibilityResponse, error)
+	AddComment(ctx context.Context, in *AddCommentRequest, opts ...grpc.CallOption) (*AddCommentResponse, error)
+	GetVideo(ctx context.Context, in *VideoInfoRequest, opts ...grpc.CallOption) (*VideoInfoResponse, error)
+	GetVideoRecommendations(ctx context.Context, in *VideoRecommendationRequest, opts ...grpc.CallOption) (*VideoRecommendationResponse, error)
+	GetVideoComments(ctx context.Context, in *VideoCommentRequest, opts ...grpc.CallOption) (*VideoCommentResponse, error)
+	AddVideoReaction(ctx context.Context, in *AddVideoReactionRequest, opts ...grpc.CallOption) (*AddVideoReactionResponse, error)
+	RemoveVideoReaction(ctx context.Context, in *RemoveVideoReactionRequest, opts ...grpc.CallOption) (*RemoveVideoReactionResponse, error)
+	SubscribeToUser(ctx context.Context, in *UserSubscribeRequest, opts ...grpc.CallOption) (*UserSubscribeResponse, error)
+	GetUserSubscriptionVideos(ctx context.Context, in *UserSubscriptionVideosRequest, opts ...grpc.CallOption) (*UserSubscriptionVideosResponse, error)
+	GetUserLikedVideos(ctx context.Context, in *UserLikedVideosRequest, opts ...grpc.CallOption) (*UserLikedVideosResponse, error)
 }
 
 type videoServiceClient struct {
@@ -85,16 +101,113 @@ func (c *videoServiceClient) UpdateVideoVisibility(ctx context.Context, in *Upda
 	return out, nil
 }
 
+func (c *videoServiceClient) AddComment(ctx context.Context, in *AddCommentRequest, opts ...grpc.CallOption) (*AddCommentResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AddCommentResponse)
+	err := c.cc.Invoke(ctx, VideoService_AddComment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *videoServiceClient) GetVideo(ctx context.Context, in *VideoInfoRequest, opts ...grpc.CallOption) (*VideoInfoResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(VideoInfoResponse)
+	err := c.cc.Invoke(ctx, VideoService_GetVideo_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *videoServiceClient) GetVideoRecommendations(ctx context.Context, in *VideoRecommendationRequest, opts ...grpc.CallOption) (*VideoRecommendationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(VideoRecommendationResponse)
+	err := c.cc.Invoke(ctx, VideoService_GetVideoRecommendations_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *videoServiceClient) GetVideoComments(ctx context.Context, in *VideoCommentRequest, opts ...grpc.CallOption) (*VideoCommentResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(VideoCommentResponse)
+	err := c.cc.Invoke(ctx, VideoService_GetVideoComments_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *videoServiceClient) AddVideoReaction(ctx context.Context, in *AddVideoReactionRequest, opts ...grpc.CallOption) (*AddVideoReactionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AddVideoReactionResponse)
+	err := c.cc.Invoke(ctx, VideoService_AddVideoReaction_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *videoServiceClient) RemoveVideoReaction(ctx context.Context, in *RemoveVideoReactionRequest, opts ...grpc.CallOption) (*RemoveVideoReactionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RemoveVideoReactionResponse)
+	err := c.cc.Invoke(ctx, VideoService_RemoveVideoReaction_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *videoServiceClient) SubscribeToUser(ctx context.Context, in *UserSubscribeRequest, opts ...grpc.CallOption) (*UserSubscribeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserSubscribeResponse)
+	err := c.cc.Invoke(ctx, VideoService_SubscribeToUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *videoServiceClient) GetUserSubscriptionVideos(ctx context.Context, in *UserSubscriptionVideosRequest, opts ...grpc.CallOption) (*UserSubscriptionVideosResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserSubscriptionVideosResponse)
+	err := c.cc.Invoke(ctx, VideoService_GetUserSubscriptionVideos_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *videoServiceClient) GetUserLikedVideos(ctx context.Context, in *UserLikedVideosRequest, opts ...grpc.CallOption) (*UserLikedVideosResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserLikedVideosResponse)
+	err := c.cc.Invoke(ctx, VideoService_GetUserLikedVideos_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // VideoServiceServer is the server API for VideoService service.
 // All implementations must embed UnimplementedVideoServiceServer
 // for forward compatibility.
-//
-// Service definition
 type VideoServiceServer interface {
 	UploadVideo(context.Context, *UploadVideoRequest) (*UploadVideoResponse, error)
 	GetUserVideos(context.Context, *GetUserVideosRequest) (*GetUserVideosResponse, error)
 	DeleteVideo(context.Context, *DeleteVideoRequest) (*DeleteVideoResponse, error)
 	UpdateVideoVisibility(context.Context, *UpdateVideoVisibilityRequest) (*UpdateVideoVisibilityResponse, error)
+	AddComment(context.Context, *AddCommentRequest) (*AddCommentResponse, error)
+	GetVideo(context.Context, *VideoInfoRequest) (*VideoInfoResponse, error)
+	GetVideoRecommendations(context.Context, *VideoRecommendationRequest) (*VideoRecommendationResponse, error)
+	GetVideoComments(context.Context, *VideoCommentRequest) (*VideoCommentResponse, error)
+	AddVideoReaction(context.Context, *AddVideoReactionRequest) (*AddVideoReactionResponse, error)
+	RemoveVideoReaction(context.Context, *RemoveVideoReactionRequest) (*RemoveVideoReactionResponse, error)
+	SubscribeToUser(context.Context, *UserSubscribeRequest) (*UserSubscribeResponse, error)
+	GetUserSubscriptionVideos(context.Context, *UserSubscriptionVideosRequest) (*UserSubscriptionVideosResponse, error)
+	GetUserLikedVideos(context.Context, *UserLikedVideosRequest) (*UserLikedVideosResponse, error)
 	mustEmbedUnimplementedVideoServiceServer()
 }
 
@@ -116,6 +229,33 @@ func (UnimplementedVideoServiceServer) DeleteVideo(context.Context, *DeleteVideo
 }
 func (UnimplementedVideoServiceServer) UpdateVideoVisibility(context.Context, *UpdateVideoVisibilityRequest) (*UpdateVideoVisibilityResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateVideoVisibility not implemented")
+}
+func (UnimplementedVideoServiceServer) AddComment(context.Context, *AddCommentRequest) (*AddCommentResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AddComment not implemented")
+}
+func (UnimplementedVideoServiceServer) GetVideo(context.Context, *VideoInfoRequest) (*VideoInfoResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetVideo not implemented")
+}
+func (UnimplementedVideoServiceServer) GetVideoRecommendations(context.Context, *VideoRecommendationRequest) (*VideoRecommendationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetVideoRecommendations not implemented")
+}
+func (UnimplementedVideoServiceServer) GetVideoComments(context.Context, *VideoCommentRequest) (*VideoCommentResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetVideoComments not implemented")
+}
+func (UnimplementedVideoServiceServer) AddVideoReaction(context.Context, *AddVideoReactionRequest) (*AddVideoReactionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AddVideoReaction not implemented")
+}
+func (UnimplementedVideoServiceServer) RemoveVideoReaction(context.Context, *RemoveVideoReactionRequest) (*RemoveVideoReactionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RemoveVideoReaction not implemented")
+}
+func (UnimplementedVideoServiceServer) SubscribeToUser(context.Context, *UserSubscribeRequest) (*UserSubscribeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SubscribeToUser not implemented")
+}
+func (UnimplementedVideoServiceServer) GetUserSubscriptionVideos(context.Context, *UserSubscriptionVideosRequest) (*UserSubscriptionVideosResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetUserSubscriptionVideos not implemented")
+}
+func (UnimplementedVideoServiceServer) GetUserLikedVideos(context.Context, *UserLikedVideosRequest) (*UserLikedVideosResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetUserLikedVideos not implemented")
 }
 func (UnimplementedVideoServiceServer) mustEmbedUnimplementedVideoServiceServer() {}
 func (UnimplementedVideoServiceServer) testEmbeddedByValue()                      {}
@@ -210,6 +350,168 @@ func _VideoService_UpdateVideoVisibility_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _VideoService_AddComment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AddCommentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VideoServiceServer).AddComment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VideoService_AddComment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VideoServiceServer).AddComment(ctx, req.(*AddCommentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VideoService_GetVideo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VideoInfoRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VideoServiceServer).GetVideo(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VideoService_GetVideo_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VideoServiceServer).GetVideo(ctx, req.(*VideoInfoRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VideoService_GetVideoRecommendations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VideoRecommendationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VideoServiceServer).GetVideoRecommendations(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VideoService_GetVideoRecommendations_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VideoServiceServer).GetVideoRecommendations(ctx, req.(*VideoRecommendationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VideoService_GetVideoComments_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VideoCommentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VideoServiceServer).GetVideoComments(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VideoService_GetVideoComments_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VideoServiceServer).GetVideoComments(ctx, req.(*VideoCommentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VideoService_AddVideoReaction_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AddVideoReactionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VideoServiceServer).AddVideoReaction(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VideoService_AddVideoReaction_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VideoServiceServer).AddVideoReaction(ctx, req.(*AddVideoReactionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VideoService_RemoveVideoReaction_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RemoveVideoReactionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VideoServiceServer).RemoveVideoReaction(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VideoService_RemoveVideoReaction_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VideoServiceServer).RemoveVideoReaction(ctx, req.(*RemoveVideoReactionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VideoService_SubscribeToUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UserSubscribeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VideoServiceServer).SubscribeToUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VideoService_SubscribeToUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VideoServiceServer).SubscribeToUser(ctx, req.(*UserSubscribeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VideoService_GetUserSubscriptionVideos_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UserSubscriptionVideosRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VideoServiceServer).GetUserSubscriptionVideos(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VideoService_GetUserSubscriptionVideos_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VideoServiceServer).GetUserSubscriptionVideos(ctx, req.(*UserSubscriptionVideosRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VideoService_GetUserLikedVideos_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UserLikedVideosRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VideoServiceServer).GetUserLikedVideos(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VideoService_GetUserLikedVideos_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VideoServiceServer).GetUserLikedVideos(ctx, req.(*UserLikedVideosRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // VideoService_ServiceDesc is the grpc.ServiceDesc for VideoService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -232,6 +534,42 @@ var VideoService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateVideoVisibility",
 			Handler:    _VideoService_UpdateVideoVisibility_Handler,
+		},
+		{
+			MethodName: "AddComment",
+			Handler:    _VideoService_AddComment_Handler,
+		},
+		{
+			MethodName: "GetVideo",
+			Handler:    _VideoService_GetVideo_Handler,
+		},
+		{
+			MethodName: "GetVideoRecommendations",
+			Handler:    _VideoService_GetVideoRecommendations_Handler,
+		},
+		{
+			MethodName: "GetVideoComments",
+			Handler:    _VideoService_GetVideoComments_Handler,
+		},
+		{
+			MethodName: "AddVideoReaction",
+			Handler:    _VideoService_AddVideoReaction_Handler,
+		},
+		{
+			MethodName: "RemoveVideoReaction",
+			Handler:    _VideoService_RemoveVideoReaction_Handler,
+		},
+		{
+			MethodName: "SubscribeToUser",
+			Handler:    _VideoService_SubscribeToUser_Handler,
+		},
+		{
+			MethodName: "GetUserSubscriptionVideos",
+			Handler:    _VideoService_GetUserSubscriptionVideos_Handler,
+		},
+		{
+			MethodName: "GetUserLikedVideos",
+			Handler:    _VideoService_GetUserLikedVideos_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

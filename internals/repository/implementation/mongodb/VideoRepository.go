@@ -319,3 +319,32 @@ func (r *VideoRepository) DeleteVideo(ctx context.Context, videoHash string) err
 	// Return nil if deletion was successful
 	return nil
 }
+
+func (r *VideoRepository) AddComment(ctx context.Context, comment entity.AddComment) error {
+	collection := r.DB_CONNECTION.Collection("Comment")
+
+	// Prepare the document to insert
+	doc := bson.M{
+		"user_id":       comment.AuthorID,
+		"video_id":      comment.VideoHash,
+		"text":          comment.Text,
+		"like_count":    int32(0),
+		"dislike_count": int32(0),
+		"timestamp":     comment.Timestamp,
+	}
+
+	// Handle parent comment
+	if comment.ParentComment != "" {
+		doc["parent_comment"] = comment.ParentComment
+	} else {
+		doc["parent_comment"] = nil // store null in MongoDB
+	}
+
+	// Insert the comment into the collection
+	_, err := collection.InsertOne(ctx, doc)
+	if err != nil {
+		return fmt.Errorf("failed to add comment: %w", err)
+	}
+
+	return nil
+}

@@ -11,4 +11,5 @@ type IVideoRepository interface {
 	GetVideoAuthorID(ctx context.Context, videoHash string) (string, error)
 	SetVideoVisibility(ctx context.Context, videoHash string, visibility entity.VideoVisibilityType) error
 	DeleteVideo(ctx context.Context, videoHash string) error
+	AddComment(ctx context.Context, comment entity.AddComment) error
 }

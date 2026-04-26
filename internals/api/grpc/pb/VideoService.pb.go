@@ -209,7 +209,311 @@ func (x *VideoTitles) GetLangCode() int32 {
 	return 0
 }
 
-// Define PreviewUserVideo message to match the structure of the response
+type AddCommentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AuthorID      string                 `protobuf:"bytes,1,opt,name=authorID,proto3" json:"authorID,omitempty"`
+	VideoHash     string                 `protobuf:"bytes,2,opt,name=videoHash,proto3" json:"videoHash,omitempty"`
+	Text          string                 `protobuf:"bytes,3,opt,name=text,proto3" json:"text,omitempty"`
+	Timestamp     int64                  `protobuf:"varint,4,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
+	ParentComment string                 `protobuf:"bytes,5,opt,name=parentComment,proto3" json:"parentComment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddCommentRequest) Reset() {
+	*x = AddCommentRequest{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddCommentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddCommentRequest) ProtoMessage() {}
+
+func (x *AddCommentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddCommentRequest.ProtoReflect.Descriptor instead.
+func (*AddCommentRequest) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *AddCommentRequest) GetAuthorID() string {
+	if x != nil {
+		return x.AuthorID
+	}
+	return ""
+}
+
+func (x *AddCommentRequest) GetVideoHash() string {
+	if x != nil {
+		return x.VideoHash
+	}
+	return ""
+}
+
+func (x *AddCommentRequest) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *AddCommentRequest) GetTimestamp() int64 {
+	if x != nil {
+		return x.Timestamp
+	}
+	return 0
+}
+
+func (x *AddCommentRequest) GetParentComment() string {
+	if x != nil {
+		return x.ParentComment
+	}
+	return ""
+}
+
+type AddCommentResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	IsSuccess     bool                   `protobuf:"varint,1,opt,name=isSuccess,proto3" json:"isSuccess,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddCommentResponse) Reset() {
+	*x = AddCommentResponse{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddCommentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddCommentResponse) ProtoMessage() {}
+
+func (x *AddCommentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddCommentResponse.ProtoReflect.Descriptor instead.
+func (*AddCommentResponse) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *AddCommentResponse) GetIsSuccess() bool {
+	if x != nil {
+		return x.IsSuccess
+	}
+	return false
+}
+
+type VideoInfoRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	VideoHash     string                 `protobuf:"bytes,1,opt,name=videoHash,proto3" json:"videoHash,omitempty"`
+	UserID        string                 `protobuf:"bytes,2,opt,name=userID,proto3" json:"userID,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VideoInfoRequest) Reset() {
+	*x = VideoInfoRequest{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VideoInfoRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VideoInfoRequest) ProtoMessage() {}
+
+func (x *VideoInfoRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VideoInfoRequest.ProtoReflect.Descriptor instead.
+func (*VideoInfoRequest) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *VideoInfoRequest) GetVideoHash() string {
+	if x != nil {
+		return x.VideoHash
+	}
+	return ""
+}
+
+func (x *VideoInfoRequest) GetUserID() string {
+	if x != nil {
+		return x.UserID
+	}
+	return ""
+}
+
+type VideoInfoResponse struct {
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	Timestamp    int64                  `protobuf:"varint,1,opt,name=timestamp,proto3" json:"timestamp,omitempty"` // Unix timestamp
+	LikeCount    int32                  `protobuf:"varint,2,opt,name=like_count,json=likeCount,proto3" json:"like_count,omitempty"`
+	DislikeCount int32                  `protobuf:"varint,3,opt,name=dislike_count,json=dislikeCount,proto3" json:"dislike_count,omitempty"`
+	CommentCount int32                  `protobuf:"varint,4,opt,name=comment_count,json=commentCount,proto3" json:"comment_count,omitempty"`
+	Qualities    map[int32]string       `protobuf:"bytes,5,rep,name=qualities,proto3" json:"qualities,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Description  string                 `protobuf:"bytes,6,opt,name=description,proto3" json:"description,omitempty"`
+	// Map index or language/version to title
+	Titles          map[int32]string `protobuf:"bytes,7,rep,name=titles,proto3" json:"titles,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	ViewsCount      int64            `protobuf:"varint,8,opt,name=views_count,json=viewsCount,proto3" json:"views_count,omitempty"`
+	PreviewImageRef string           `protobuf:"bytes,9,opt,name=preview_image_ref,json=previewImageRef,proto3" json:"preview_image_ref,omitempty"`
+	Hash            string           `protobuf:"bytes,10,opt,name=hash,proto3" json:"hash,omitempty"`
+	Duration        int32            `protobuf:"varint,11,opt,name=duration,proto3" json:"duration,omitempty"` // Duration in seconds
+	UserReaction    int32            `protobuf:"varint,12,opt,name=userReaction,proto3" json:"userReaction,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *VideoInfoResponse) Reset() {
+	*x = VideoInfoResponse{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VideoInfoResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VideoInfoResponse) ProtoMessage() {}
+
+func (x *VideoInfoResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VideoInfoResponse.ProtoReflect.Descriptor instead.
+func (*VideoInfoResponse) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *VideoInfoResponse) GetTimestamp() int64 {
+	if x != nil {
+		return x.Timestamp
+	}
+	return 0
+}
+
+func (x *VideoInfoResponse) GetLikeCount() int32 {
+	if x != nil {
+		return x.LikeCount
+	}
+	return 0
+}
+
+func (x *VideoInfoResponse) GetDislikeCount() int32 {
+	if x != nil {
+		return x.DislikeCount
+	}
+	return 0
+}
+
+func (x *VideoInfoResponse) GetCommentCount() int32 {
+	if x != nil {
+		return x.CommentCount
+	}
+	return 0
+}
+
+func (x *VideoInfoResponse) GetQualities() map[int32]string {
+	if x != nil {
+		return x.Qualities
+	}
+	return nil
+}
+
+func (x *VideoInfoResponse) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *VideoInfoResponse) GetTitles() map[int32]string {
+	if x != nil {
+		return x.Titles
+	}
+	return nil
+}
+
+func (x *VideoInfoResponse) GetViewsCount() int64 {
+	if x != nil {
+		return x.ViewsCount
+	}
+	return 0
+}
+
+func (x *VideoInfoResponse) GetPreviewImageRef() string {
+	if x != nil {
+		return x.PreviewImageRef
+	}
+	return ""
+}
+
+func (x *VideoInfoResponse) GetHash() string {
+	if x != nil {
+		return x.Hash
+	}
+	return ""
+}
+
+func (x *VideoInfoResponse) GetDuration() int32 {
+	if x != nil {
+		return x.Duration
+	}
+	return 0
+}
+
+func (x *VideoInfoResponse) GetUserReaction() int32 {
+	if x != nil {
+		return x.UserReaction
+	}
+	return 0
+}
+
 type PreviewUserVideo struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	Titles           []*VideoTitles         `protobuf:"bytes,1,rep,name=titles,proto3" json:"titles,omitempty"`
@@ -226,7 +530,7 @@ type PreviewUserVideo struct {
 
 func (x *PreviewUserVideo) Reset() {
 	*x = PreviewUserVideo{}
-	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[3]
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -238,7 +542,7 @@ func (x *PreviewUserVideo) String() string {
 func (*PreviewUserVideo) ProtoMessage() {}
 
 func (x *PreviewUserVideo) ProtoReflect() protoreflect.Message {
-	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[3]
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -251,7 +555,7 @@ func (x *PreviewUserVideo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreviewUserVideo.ProtoReflect.Descriptor instead.
 func (*PreviewUserVideo) Descriptor() ([]byte, []int) {
-	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{3}
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *PreviewUserVideo) GetTitles() []*VideoTitles {
@@ -325,7 +629,7 @@ type GetUserVideosRequest struct {
 
 func (x *GetUserVideosRequest) Reset() {
 	*x = GetUserVideosRequest{}
-	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[4]
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -337,7 +641,7 @@ func (x *GetUserVideosRequest) String() string {
 func (*GetUserVideosRequest) ProtoMessage() {}
 
 func (x *GetUserVideosRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[4]
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -350,7 +654,7 @@ func (x *GetUserVideosRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserVideosRequest.ProtoReflect.Descriptor instead.
 func (*GetUserVideosRequest) Descriptor() ([]byte, []int) {
-	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{4}
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetUserVideosRequest) GetSortOption() int32 {
@@ -405,7 +709,7 @@ type DeleteVideoRequest struct {
 
 func (x *DeleteVideoRequest) Reset() {
 	*x = DeleteVideoRequest{}
-	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[5]
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -417,7 +721,7 @@ func (x *DeleteVideoRequest) String() string {
 func (*DeleteVideoRequest) ProtoMessage() {}
 
 func (x *DeleteVideoRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[5]
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -430,7 +734,7 @@ func (x *DeleteVideoRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteVideoRequest.ProtoReflect.Descriptor instead.
 func (*DeleteVideoRequest) Descriptor() ([]byte, []int) {
-	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{5}
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *DeleteVideoRequest) GetVideoHash() string {
@@ -456,7 +760,7 @@ type DeleteVideoResponse struct {
 
 func (x *DeleteVideoResponse) Reset() {
 	*x = DeleteVideoResponse{}
-	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[6]
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -468,7 +772,7 @@ func (x *DeleteVideoResponse) String() string {
 func (*DeleteVideoResponse) ProtoMessage() {}
 
 func (x *DeleteVideoResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[6]
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -481,7 +785,7 @@ func (x *DeleteVideoResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteVideoResponse.ProtoReflect.Descriptor instead.
 func (*DeleteVideoResponse) Descriptor() ([]byte, []int) {
-	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{6}
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *DeleteVideoResponse) GetIsSuccess() bool {
@@ -502,7 +806,7 @@ type UpdateVideoVisibilityRequest struct {
 
 func (x *UpdateVideoVisibilityRequest) Reset() {
 	*x = UpdateVideoVisibilityRequest{}
-	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[7]
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -514,7 +818,7 @@ func (x *UpdateVideoVisibilityRequest) String() string {
 func (*UpdateVideoVisibilityRequest) ProtoMessage() {}
 
 func (x *UpdateVideoVisibilityRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[7]
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -527,7 +831,7 @@ func (x *UpdateVideoVisibilityRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateVideoVisibilityRequest.ProtoReflect.Descriptor instead.
 func (*UpdateVideoVisibilityRequest) Descriptor() ([]byte, []int) {
-	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{7}
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *UpdateVideoVisibilityRequest) GetVideoHash() string {
@@ -560,7 +864,7 @@ type UpdateVideoVisibilityResponse struct {
 
 func (x *UpdateVideoVisibilityResponse) Reset() {
 	*x = UpdateVideoVisibilityResponse{}
-	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[8]
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -572,7 +876,7 @@ func (x *UpdateVideoVisibilityResponse) String() string {
 func (*UpdateVideoVisibilityResponse) ProtoMessage() {}
 
 func (x *UpdateVideoVisibilityResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[8]
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -585,7 +889,7 @@ func (x *UpdateVideoVisibilityResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateVideoVisibilityResponse.ProtoReflect.Descriptor instead.
 func (*UpdateVideoVisibilityResponse) Descriptor() ([]byte, []int) {
-	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{8}
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *UpdateVideoVisibilityResponse) GetIsSuccess() bool {
@@ -598,14 +902,14 @@ func (x *UpdateVideoVisibilityResponse) GetIsSuccess() bool {
 // GetUserVideos response message
 type GetUserVideosResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Videos        []*PreviewUserVideo    `protobuf:"bytes,1,rep,name=videos,proto3" json:"videos,omitempty"` // A list of PreviewUserVideo objects
+	Videos        []*PreviewUserVideo    `protobuf:"bytes,1,rep,name=videos,proto3" json:"videos,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetUserVideosResponse) Reset() {
 	*x = GetUserVideosResponse{}
-	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[9]
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -617,7 +921,7 @@ func (x *GetUserVideosResponse) String() string {
 func (*GetUserVideosResponse) ProtoMessage() {}
 
 func (x *GetUserVideosResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[9]
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -630,10 +934,875 @@ func (x *GetUserVideosResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserVideosResponse.ProtoReflect.Descriptor instead.
 func (*GetUserVideosResponse) Descriptor() ([]byte, []int) {
-	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{9}
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetUserVideosResponse) GetVideos() []*PreviewUserVideo {
+	if x != nil {
+		return x.Videos
+	}
+	return nil
+}
+
+type VideoRecommendationRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	UserID           string                 `protobuf:"bytes,1,opt,name=userID,proto3" json:"userID,omitempty"`
+	CurrentVideoHash string                 `protobuf:"bytes,2,opt,name=currentVideoHash,proto3" json:"currentVideoHash,omitempty"`
+	Offset           int32                  `protobuf:"varint,3,opt,name=offset,proto3" json:"offset,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *VideoRecommendationRequest) Reset() {
+	*x = VideoRecommendationRequest{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VideoRecommendationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VideoRecommendationRequest) ProtoMessage() {}
+
+func (x *VideoRecommendationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VideoRecommendationRequest.ProtoReflect.Descriptor instead.
+func (*VideoRecommendationRequest) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *VideoRecommendationRequest) GetUserID() string {
+	if x != nil {
+		return x.UserID
+	}
+	return ""
+}
+
+func (x *VideoRecommendationRequest) GetCurrentVideoHash() string {
+	if x != nil {
+		return x.CurrentVideoHash
+	}
+	return ""
+}
+
+func (x *VideoRecommendationRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+type VideoRecommendationResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Videos        []*PreviewUserVideo    `protobuf:"bytes,1,rep,name=videos,proto3" json:"videos,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VideoRecommendationResponse) Reset() {
+	*x = VideoRecommendationResponse{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VideoRecommendationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VideoRecommendationResponse) ProtoMessage() {}
+
+func (x *VideoRecommendationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VideoRecommendationResponse.ProtoReflect.Descriptor instead.
+func (*VideoRecommendationResponse) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *VideoRecommendationResponse) GetVideos() []*PreviewUserVideo {
+	if x != nil {
+		return x.Videos
+	}
+	return nil
+}
+
+// Nested message for the user
+type User struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Id            string                 `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+	ThumbnailSrc  string                 `protobuf:"bytes,3,opt,name=thumbnail_src,json=thumbnailSrc,proto3" json:"thumbnail_src,omitempty"` // snake_case for protobuf convention
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *User) Reset() {
+	*x = User{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *User) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*User) ProtoMessage() {}
+
+func (x *User) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use User.ProtoReflect.Descriptor instead.
+func (*User) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *User) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *User) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *User) GetThumbnailSrc() string {
+	if x != nil {
+		return x.ThumbnailSrc
+	}
+	return ""
+}
+
+type VideoComment struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	User          *User                  `protobuf:"bytes,2,opt,name=user,proto3" json:"user,omitempty"`
+	ParentComment string                 `protobuf:"bytes,3,opt,name=parentComment,proto3" json:"parentComment,omitempty"`
+	Text          string                 `protobuf:"bytes,4,opt,name=text,proto3" json:"text,omitempty"`
+	LikeCount     int32                  `protobuf:"varint,5,opt,name=like_count,json=likeCount,proto3" json:"like_count,omitempty"`
+	DislikeCount  int32                  `protobuf:"varint,6,opt,name=dislike_count,json=dislikeCount,proto3" json:"dislike_count,omitempty"`
+	Timestamp     int64                  `protobuf:"varint,7,opt,name=timestamp,proto3" json:"timestamp,omitempty"` // Unix timestamp
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VideoComment) Reset() {
+	*x = VideoComment{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VideoComment) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VideoComment) ProtoMessage() {}
+
+func (x *VideoComment) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VideoComment.ProtoReflect.Descriptor instead.
+func (*VideoComment) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *VideoComment) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *VideoComment) GetUser() *User {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
+func (x *VideoComment) GetParentComment() string {
+	if x != nil {
+		return x.ParentComment
+	}
+	return ""
+}
+
+func (x *VideoComment) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *VideoComment) GetLikeCount() int32 {
+	if x != nil {
+		return x.LikeCount
+	}
+	return 0
+}
+
+func (x *VideoComment) GetDislikeCount() int32 {
+	if x != nil {
+		return x.DislikeCount
+	}
+	return 0
+}
+
+func (x *VideoComment) GetTimestamp() int64 {
+	if x != nil {
+		return x.Timestamp
+	}
+	return 0
+}
+
+type VideoCommentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	VideoHash     string                 `protobuf:"bytes,1,opt,name=videoHash,proto3" json:"videoHash,omitempty"`
+	Offset        int32                  `protobuf:"varint,2,opt,name=offset,proto3" json:"offset,omitempty"`
+	Count         int32                  `protobuf:"varint,3,opt,name=count,proto3" json:"count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VideoCommentRequest) Reset() {
+	*x = VideoCommentRequest{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VideoCommentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VideoCommentRequest) ProtoMessage() {}
+
+func (x *VideoCommentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VideoCommentRequest.ProtoReflect.Descriptor instead.
+func (*VideoCommentRequest) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *VideoCommentRequest) GetVideoHash() string {
+	if x != nil {
+		return x.VideoHash
+	}
+	return ""
+}
+
+func (x *VideoCommentRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+func (x *VideoCommentRequest) GetCount() int32 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+type VideoCommentResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Comments      []*VideoComment        `protobuf:"bytes,1,rep,name=comments,proto3" json:"comments,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VideoCommentResponse) Reset() {
+	*x = VideoCommentResponse{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VideoCommentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VideoCommentResponse) ProtoMessage() {}
+
+func (x *VideoCommentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VideoCommentResponse.ProtoReflect.Descriptor instead.
+func (*VideoCommentResponse) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *VideoCommentResponse) GetComments() []*VideoComment {
+	if x != nil {
+		return x.Comments
+	}
+	return nil
+}
+
+type AddVideoReactionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	VideoHash     string                 `protobuf:"bytes,1,opt,name=videoHash,proto3" json:"videoHash,omitempty"`
+	UserID        string                 `protobuf:"bytes,2,opt,name=userID,proto3" json:"userID,omitempty"`
+	Reaction      int32                  `protobuf:"varint,3,opt,name=reaction,proto3" json:"reaction,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddVideoReactionRequest) Reset() {
+	*x = AddVideoReactionRequest{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddVideoReactionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddVideoReactionRequest) ProtoMessage() {}
+
+func (x *AddVideoReactionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddVideoReactionRequest.ProtoReflect.Descriptor instead.
+func (*AddVideoReactionRequest) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *AddVideoReactionRequest) GetVideoHash() string {
+	if x != nil {
+		return x.VideoHash
+	}
+	return ""
+}
+
+func (x *AddVideoReactionRequest) GetUserID() string {
+	if x != nil {
+		return x.UserID
+	}
+	return ""
+}
+
+func (x *AddVideoReactionRequest) GetReaction() int32 {
+	if x != nil {
+		return x.Reaction
+	}
+	return 0
+}
+
+type AddVideoReactionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	IsSuccess     bool                   `protobuf:"varint,1,opt,name=isSuccess,proto3" json:"isSuccess,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddVideoReactionResponse) Reset() {
+	*x = AddVideoReactionResponse{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddVideoReactionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddVideoReactionResponse) ProtoMessage() {}
+
+func (x *AddVideoReactionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddVideoReactionResponse.ProtoReflect.Descriptor instead.
+func (*AddVideoReactionResponse) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *AddVideoReactionResponse) GetIsSuccess() bool {
+	if x != nil {
+		return x.IsSuccess
+	}
+	return false
+}
+
+type RemoveVideoReactionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	VideoHash     string                 `protobuf:"bytes,1,opt,name=videoHash,proto3" json:"videoHash,omitempty"`
+	UserID        string                 `protobuf:"bytes,2,opt,name=userID,proto3" json:"userID,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveVideoReactionRequest) Reset() {
+	*x = RemoveVideoReactionRequest{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveVideoReactionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveVideoReactionRequest) ProtoMessage() {}
+
+func (x *RemoveVideoReactionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveVideoReactionRequest.ProtoReflect.Descriptor instead.
+func (*RemoveVideoReactionRequest) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *RemoveVideoReactionRequest) GetVideoHash() string {
+	if x != nil {
+		return x.VideoHash
+	}
+	return ""
+}
+
+func (x *RemoveVideoReactionRequest) GetUserID() string {
+	if x != nil {
+		return x.UserID
+	}
+	return ""
+}
+
+type RemoveVideoReactionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	IsSuccess     bool                   `protobuf:"varint,1,opt,name=isSuccess,proto3" json:"isSuccess,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveVideoReactionResponse) Reset() {
+	*x = RemoveVideoReactionResponse{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveVideoReactionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveVideoReactionResponse) ProtoMessage() {}
+
+func (x *RemoveVideoReactionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveVideoReactionResponse.ProtoReflect.Descriptor instead.
+func (*RemoveVideoReactionResponse) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *RemoveVideoReactionResponse) GetIsSuccess() bool {
+	if x != nil {
+		return x.IsSuccess
+	}
+	return false
+}
+
+type UserSubscribeRequest struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	UserID             string                 `protobuf:"bytes,1,opt,name=userID,proto3" json:"userID,omitempty"`
+	SubscriptionUserID string                 `protobuf:"bytes,2,opt,name=subscriptionUserID,proto3" json:"subscriptionUserID,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *UserSubscribeRequest) Reset() {
+	*x = UserSubscribeRequest{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserSubscribeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserSubscribeRequest) ProtoMessage() {}
+
+func (x *UserSubscribeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserSubscribeRequest.ProtoReflect.Descriptor instead.
+func (*UserSubscribeRequest) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *UserSubscribeRequest) GetUserID() string {
+	if x != nil {
+		return x.UserID
+	}
+	return ""
+}
+
+func (x *UserSubscribeRequest) GetSubscriptionUserID() string {
+	if x != nil {
+		return x.SubscriptionUserID
+	}
+	return ""
+}
+
+type UserSubscribeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	IsSuccess     bool                   `protobuf:"varint,1,opt,name=isSuccess,proto3" json:"isSuccess,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserSubscribeResponse) Reset() {
+	*x = UserSubscribeResponse{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserSubscribeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserSubscribeResponse) ProtoMessage() {}
+
+func (x *UserSubscribeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserSubscribeResponse.ProtoReflect.Descriptor instead.
+func (*UserSubscribeResponse) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *UserSubscribeResponse) GetIsSuccess() bool {
+	if x != nil {
+		return x.IsSuccess
+	}
+	return false
+}
+
+type UserSubscriptionVideosRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserID        string                 `protobuf:"bytes,1,opt,name=userID,proto3" json:"userID,omitempty"`
+	Offset        int32                  `protobuf:"varint,2,opt,name=offset,proto3" json:"offset,omitempty"`
+	Count         int32                  `protobuf:"varint,3,opt,name=count,proto3" json:"count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserSubscriptionVideosRequest) Reset() {
+	*x = UserSubscriptionVideosRequest{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserSubscriptionVideosRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserSubscriptionVideosRequest) ProtoMessage() {}
+
+func (x *UserSubscriptionVideosRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserSubscriptionVideosRequest.ProtoReflect.Descriptor instead.
+func (*UserSubscriptionVideosRequest) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *UserSubscriptionVideosRequest) GetUserID() string {
+	if x != nil {
+		return x.UserID
+	}
+	return ""
+}
+
+func (x *UserSubscriptionVideosRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+func (x *UserSubscriptionVideosRequest) GetCount() int32 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+type UserSubscriptionVideosResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Videos        []*PreviewUserVideo    `protobuf:"bytes,1,rep,name=videos,proto3" json:"videos,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserSubscriptionVideosResponse) Reset() {
+	*x = UserSubscriptionVideosResponse{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserSubscriptionVideosResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserSubscriptionVideosResponse) ProtoMessage() {}
+
+func (x *UserSubscriptionVideosResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserSubscriptionVideosResponse.ProtoReflect.Descriptor instead.
+func (*UserSubscriptionVideosResponse) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *UserSubscriptionVideosResponse) GetVideos() []*PreviewUserVideo {
+	if x != nil {
+		return x.Videos
+	}
+	return nil
+}
+
+type UserLikedVideosRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserID        string                 `protobuf:"bytes,1,opt,name=userID,proto3" json:"userID,omitempty"`
+	Offset        int32                  `protobuf:"varint,2,opt,name=offset,proto3" json:"offset,omitempty"`
+	Count         int32                  `protobuf:"varint,3,opt,name=count,proto3" json:"count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserLikedVideosRequest) Reset() {
+	*x = UserLikedVideosRequest{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserLikedVideosRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserLikedVideosRequest) ProtoMessage() {}
+
+func (x *UserLikedVideosRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserLikedVideosRequest.ProtoReflect.Descriptor instead.
+func (*UserLikedVideosRequest) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *UserLikedVideosRequest) GetUserID() string {
+	if x != nil {
+		return x.UserID
+	}
+	return ""
+}
+
+func (x *UserLikedVideosRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+func (x *UserLikedVideosRequest) GetCount() int32 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+type UserLikedVideosResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Videos        []*PreviewUserVideo    `protobuf:"bytes,1,rep,name=videos,proto3" json:"videos,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserLikedVideosResponse) Reset() {
+	*x = UserLikedVideosResponse{}
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserLikedVideosResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserLikedVideosResponse) ProtoMessage() {}
+
+func (x *UserLikedVideosResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_internals_api_grpc_proto_VideoService_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserLikedVideosResponse.ProtoReflect.Descriptor instead.
+func (*UserLikedVideosResponse) Descriptor() ([]byte, []int) {
+	return file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *UserLikedVideosResponse) GetVideos() []*PreviewUserVideo {
 	if x != nil {
 		return x.Videos
 	}
@@ -657,7 +1826,40 @@ const file_internals_api_grpc_proto_VideoService_proto_rawDesc = "" +
 	"\tisSuccess\x18\x01 \x01(\bR\tisSuccess\"?\n" +
 	"\vVideoTitles\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12\x1a\n" +
-	"\blangCode\x18\x02 \x01(\x05R\blangCode\"\xb1\x02\n" +
+	"\blangCode\x18\x02 \x01(\x05R\blangCode\"\xa5\x01\n" +
+	"\x11AddCommentRequest\x12\x1a\n" +
+	"\bauthorID\x18\x01 \x01(\tR\bauthorID\x12\x1c\n" +
+	"\tvideoHash\x18\x02 \x01(\tR\tvideoHash\x12\x12\n" +
+	"\x04text\x18\x03 \x01(\tR\x04text\x12\x1c\n" +
+	"\ttimestamp\x18\x04 \x01(\x03R\ttimestamp\x12$\n" +
+	"\rparentComment\x18\x05 \x01(\tR\rparentComment\"2\n" +
+	"\x12AddCommentResponse\x12\x1c\n" +
+	"\tisSuccess\x18\x01 \x01(\bR\tisSuccess\"H\n" +
+	"\x10VideoInfoRequest\x12\x1c\n" +
+	"\tvideoHash\x18\x01 \x01(\tR\tvideoHash\x12\x16\n" +
+	"\x06userID\x18\x02 \x01(\tR\x06userID\"\xe9\x04\n" +
+	"\x11VideoInfoResponse\x12\x1c\n" +
+	"\ttimestamp\x18\x01 \x01(\x03R\ttimestamp\x12\x1d\n" +
+	"\n" +
+	"like_count\x18\x02 \x01(\x05R\tlikeCount\x12#\n" +
+	"\rdislike_count\x18\x03 \x01(\x05R\fdislikeCount\x12#\n" +
+	"\rcomment_count\x18\x04 \x01(\x05R\fcommentCount\x12L\n" +
+	"\tqualities\x18\x05 \x03(\v2..videoservice.VideoInfoResponse.QualitiesEntryR\tqualities\x12 \n" +
+	"\vdescription\x18\x06 \x01(\tR\vdescription\x12C\n" +
+	"\x06titles\x18\a \x03(\v2+.videoservice.VideoInfoResponse.TitlesEntryR\x06titles\x12\x1f\n" +
+	"\vviews_count\x18\b \x01(\x03R\n" +
+	"viewsCount\x12*\n" +
+	"\x11preview_image_ref\x18\t \x01(\tR\x0fpreviewImageRef\x12\x12\n" +
+	"\x04hash\x18\n" +
+	" \x01(\tR\x04hash\x12\x1a\n" +
+	"\bduration\x18\v \x01(\x05R\bduration\x12\"\n" +
+	"\fuserReaction\x18\f \x01(\x05R\fuserReaction\x1a<\n" +
+	"\x0eQualitiesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\x05R\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a9\n" +
+	"\vTitlesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\x05R\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb1\x02\n" +
 	"\x10PreviewUserVideo\x121\n" +
 	"\x06titles\x18\x01 \x03(\v2\x19.videoservice.VideoTitlesR\x06titles\x12\"\n" +
 	"\fthumbnailSrc\x18\x02 \x01(\tR\fthumbnailSrc\x12*\n" +
@@ -688,12 +1890,75 @@ const file_internals_api_grpc_proto_VideoService_proto_rawDesc = "" +
 	"\x1dUpdateVideoVisibilityResponse\x12\x1c\n" +
 	"\tisSuccess\x18\x01 \x01(\bR\tisSuccess\"O\n" +
 	"\x15GetUserVideosResponse\x126\n" +
-	"\x06videos\x18\x01 \x03(\v2\x1e.videoservice.PreviewUserVideoR\x06videos2\x82\x03\n" +
+	"\x06videos\x18\x01 \x03(\v2\x1e.videoservice.PreviewUserVideoR\x06videos\"x\n" +
+	"\x1aVideoRecommendationRequest\x12\x16\n" +
+	"\x06userID\x18\x01 \x01(\tR\x06userID\x12*\n" +
+	"\x10currentVideoHash\x18\x02 \x01(\tR\x10currentVideoHash\x12\x16\n" +
+	"\x06offset\x18\x03 \x01(\x05R\x06offset\"U\n" +
+	"\x1bVideoRecommendationResponse\x126\n" +
+	"\x06videos\x18\x01 \x03(\v2\x1e.videoservice.PreviewUserVideoR\x06videos\"O\n" +
+	"\x04User\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x0e\n" +
+	"\x02id\x18\x02 \x01(\tR\x02id\x12#\n" +
+	"\rthumbnail_src\x18\x03 \x01(\tR\fthumbnailSrc\"\xe2\x01\n" +
+	"\fVideoComment\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12&\n" +
+	"\x04user\x18\x02 \x01(\v2\x12.videoservice.UserR\x04user\x12$\n" +
+	"\rparentComment\x18\x03 \x01(\tR\rparentComment\x12\x12\n" +
+	"\x04text\x18\x04 \x01(\tR\x04text\x12\x1d\n" +
+	"\n" +
+	"like_count\x18\x05 \x01(\x05R\tlikeCount\x12#\n" +
+	"\rdislike_count\x18\x06 \x01(\x05R\fdislikeCount\x12\x1c\n" +
+	"\ttimestamp\x18\a \x01(\x03R\ttimestamp\"a\n" +
+	"\x13VideoCommentRequest\x12\x1c\n" +
+	"\tvideoHash\x18\x01 \x01(\tR\tvideoHash\x12\x16\n" +
+	"\x06offset\x18\x02 \x01(\x05R\x06offset\x12\x14\n" +
+	"\x05count\x18\x03 \x01(\x05R\x05count\"N\n" +
+	"\x14VideoCommentResponse\x126\n" +
+	"\bcomments\x18\x01 \x03(\v2\x1a.videoservice.VideoCommentR\bcomments\"k\n" +
+	"\x17AddVideoReactionRequest\x12\x1c\n" +
+	"\tvideoHash\x18\x01 \x01(\tR\tvideoHash\x12\x16\n" +
+	"\x06userID\x18\x02 \x01(\tR\x06userID\x12\x1a\n" +
+	"\breaction\x18\x03 \x01(\x05R\breaction\"8\n" +
+	"\x18AddVideoReactionResponse\x12\x1c\n" +
+	"\tisSuccess\x18\x01 \x01(\bR\tisSuccess\"R\n" +
+	"\x1aRemoveVideoReactionRequest\x12\x1c\n" +
+	"\tvideoHash\x18\x01 \x01(\tR\tvideoHash\x12\x16\n" +
+	"\x06userID\x18\x02 \x01(\tR\x06userID\";\n" +
+	"\x1bRemoveVideoReactionResponse\x12\x1c\n" +
+	"\tisSuccess\x18\x01 \x01(\bR\tisSuccess\"^\n" +
+	"\x14UserSubscribeRequest\x12\x16\n" +
+	"\x06userID\x18\x01 \x01(\tR\x06userID\x12.\n" +
+	"\x12subscriptionUserID\x18\x02 \x01(\tR\x12subscriptionUserID\"5\n" +
+	"\x15UserSubscribeResponse\x12\x1c\n" +
+	"\tisSuccess\x18\x01 \x01(\bR\tisSuccess\"e\n" +
+	"\x1dUserSubscriptionVideosRequest\x12\x16\n" +
+	"\x06userID\x18\x01 \x01(\tR\x06userID\x12\x16\n" +
+	"\x06offset\x18\x02 \x01(\x05R\x06offset\x12\x14\n" +
+	"\x05count\x18\x03 \x01(\x05R\x05count\"X\n" +
+	"\x1eUserSubscriptionVideosResponse\x126\n" +
+	"\x06videos\x18\x01 \x03(\v2\x1e.videoservice.PreviewUserVideoR\x06videos\"^\n" +
+	"\x16UserLikedVideosRequest\x12\x16\n" +
+	"\x06userID\x18\x01 \x01(\tR\x06userID\x12\x16\n" +
+	"\x06offset\x18\x02 \x01(\x05R\x06offset\x12\x14\n" +
+	"\x05count\x18\x03 \x01(\x05R\x05count\"Q\n" +
+	"\x17UserLikedVideosResponse\x126\n" +
+	"\x06videos\x18\x01 \x03(\v2\x1e.videoservice.PreviewUserVideoR\x06videos2\xf1\t\n" +
 	"\fVideoService\x12R\n" +
 	"\vUploadVideo\x12 .videoservice.UploadVideoRequest\x1a!.videoservice.UploadVideoResponse\x12X\n" +
 	"\rGetUserVideos\x12\".videoservice.GetUserVideosRequest\x1a#.videoservice.GetUserVideosResponse\x12R\n" +
 	"\vDeleteVideo\x12 .videoservice.DeleteVideoRequest\x1a!.videoservice.DeleteVideoResponse\x12p\n" +
-	"\x15UpdateVideoVisibility\x12*.videoservice.UpdateVideoVisibilityRequest\x1a+.videoservice.UpdateVideoVisibilityResponseB\x05Z\x03pb/b\x06proto3"
+	"\x15UpdateVideoVisibility\x12*.videoservice.UpdateVideoVisibilityRequest\x1a+.videoservice.UpdateVideoVisibilityResponse\x12O\n" +
+	"\n" +
+	"AddComment\x12\x1f.videoservice.AddCommentRequest\x1a .videoservice.AddCommentResponse\x12K\n" +
+	"\bGetVideo\x12\x1e.videoservice.VideoInfoRequest\x1a\x1f.videoservice.VideoInfoResponse\x12n\n" +
+	"\x17GetVideoRecommendations\x12(.videoservice.VideoRecommendationRequest\x1a).videoservice.VideoRecommendationResponse\x12Y\n" +
+	"\x10GetVideoComments\x12!.videoservice.VideoCommentRequest\x1a\".videoservice.VideoCommentResponse\x12a\n" +
+	"\x10AddVideoReaction\x12%.videoservice.AddVideoReactionRequest\x1a&.videoservice.AddVideoReactionResponse\x12j\n" +
+	"\x13RemoveVideoReaction\x12(.videoservice.RemoveVideoReactionRequest\x1a).videoservice.RemoveVideoReactionResponse\x12Z\n" +
+	"\x0fSubscribeToUser\x12\".videoservice.UserSubscribeRequest\x1a#.videoservice.UserSubscribeResponse\x12v\n" +
+	"\x19GetUserSubscriptionVideos\x12+.videoservice.UserSubscriptionVideosRequest\x1a,.videoservice.UserSubscriptionVideosResponse\x12a\n" +
+	"\x12GetUserLikedVideos\x12$.videoservice.UserLikedVideosRequest\x1a%.videoservice.UserLikedVideosResponseB\x05Z\x03pb/b\x06proto3"
 
 var (
 	file_internals_api_grpc_proto_VideoService_proto_rawDescOnce sync.Once
@@ -707,35 +1972,82 @@ func file_internals_api_grpc_proto_VideoService_proto_rawDescGZIP() []byte {
 	return file_internals_api_grpc_proto_VideoService_proto_rawDescData
 }
 
-var file_internals_api_grpc_proto_VideoService_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_internals_api_grpc_proto_VideoService_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
 var file_internals_api_grpc_proto_VideoService_proto_goTypes = []any{
-	(*UploadVideoRequest)(nil),            // 0: videoservice.UploadVideoRequest
-	(*UploadVideoResponse)(nil),           // 1: videoservice.UploadVideoResponse
-	(*VideoTitles)(nil),                   // 2: videoservice.VideoTitles
-	(*PreviewUserVideo)(nil),              // 3: videoservice.PreviewUserVideo
-	(*GetUserVideosRequest)(nil),          // 4: videoservice.GetUserVideosRequest
-	(*DeleteVideoRequest)(nil),            // 5: videoservice.DeleteVideoRequest
-	(*DeleteVideoResponse)(nil),           // 6: videoservice.DeleteVideoResponse
-	(*UpdateVideoVisibilityRequest)(nil),  // 7: videoservice.UpdateVideoVisibilityRequest
-	(*UpdateVideoVisibilityResponse)(nil), // 8: videoservice.UpdateVideoVisibilityResponse
-	(*GetUserVideosResponse)(nil),         // 9: videoservice.GetUserVideosResponse
+	(*UploadVideoRequest)(nil),             // 0: videoservice.UploadVideoRequest
+	(*UploadVideoResponse)(nil),            // 1: videoservice.UploadVideoResponse
+	(*VideoTitles)(nil),                    // 2: videoservice.VideoTitles
+	(*AddCommentRequest)(nil),              // 3: videoservice.AddCommentRequest
+	(*AddCommentResponse)(nil),             // 4: videoservice.AddCommentResponse
+	(*VideoInfoRequest)(nil),               // 5: videoservice.VideoInfoRequest
+	(*VideoInfoResponse)(nil),              // 6: videoservice.VideoInfoResponse
+	(*PreviewUserVideo)(nil),               // 7: videoservice.PreviewUserVideo
+	(*GetUserVideosRequest)(nil),           // 8: videoservice.GetUserVideosRequest
+	(*DeleteVideoRequest)(nil),             // 9: videoservice.DeleteVideoRequest
+	(*DeleteVideoResponse)(nil),            // 10: videoservice.DeleteVideoResponse
+	(*UpdateVideoVisibilityRequest)(nil),   // 11: videoservice.UpdateVideoVisibilityRequest
+	(*UpdateVideoVisibilityResponse)(nil),  // 12: videoservice.UpdateVideoVisibilityResponse
+	(*GetUserVideosResponse)(nil),          // 13: videoservice.GetUserVideosResponse
+	(*VideoRecommendationRequest)(nil),     // 14: videoservice.VideoRecommendationRequest
+	(*VideoRecommendationResponse)(nil),    // 15: videoservice.VideoRecommendationResponse
+	(*User)(nil),                           // 16: videoservice.User
+	(*VideoComment)(nil),                   // 17: videoservice.VideoComment
+	(*VideoCommentRequest)(nil),            // 18: videoservice.VideoCommentRequest
+	(*VideoCommentResponse)(nil),           // 19: videoservice.VideoCommentResponse
+	(*AddVideoReactionRequest)(nil),        // 20: videoservice.AddVideoReactionRequest
+	(*AddVideoReactionResponse)(nil),       // 21: videoservice.AddVideoReactionResponse
+	(*RemoveVideoReactionRequest)(nil),     // 22: videoservice.RemoveVideoReactionRequest
+	(*RemoveVideoReactionResponse)(nil),    // 23: videoservice.RemoveVideoReactionResponse
+	(*UserSubscribeRequest)(nil),           // 24: videoservice.UserSubscribeRequest
+	(*UserSubscribeResponse)(nil),          // 25: videoservice.UserSubscribeResponse
+	(*UserSubscriptionVideosRequest)(nil),  // 26: videoservice.UserSubscriptionVideosRequest
+	(*UserSubscriptionVideosResponse)(nil), // 27: videoservice.UserSubscriptionVideosResponse
+	(*UserLikedVideosRequest)(nil),         // 28: videoservice.UserLikedVideosRequest
+	(*UserLikedVideosResponse)(nil),        // 29: videoservice.UserLikedVideosResponse
+	nil,                                    // 30: videoservice.VideoInfoResponse.QualitiesEntry
+	nil,                                    // 31: videoservice.VideoInfoResponse.TitlesEntry
 }
 var file_internals_api_grpc_proto_VideoService_proto_depIdxs = []int32{
-	2, // 0: videoservice.PreviewUserVideo.titles:type_name -> videoservice.VideoTitles
-	3, // 1: videoservice.GetUserVideosResponse.videos:type_name -> videoservice.PreviewUserVideo
-	0, // 2: videoservice.VideoService.UploadVideo:input_type -> videoservice.UploadVideoRequest
-	4, // 3: videoservice.VideoService.GetUserVideos:input_type -> videoservice.GetUserVideosRequest
-	5, // 4: videoservice.VideoService.DeleteVideo:input_type -> videoservice.DeleteVideoRequest
-	7, // 5: videoservice.VideoService.UpdateVideoVisibility:input_type -> videoservice.UpdateVideoVisibilityRequest
-	1, // 6: videoservice.VideoService.UploadVideo:output_type -> videoservice.UploadVideoResponse
-	9, // 7: videoservice.VideoService.GetUserVideos:output_type -> videoservice.GetUserVideosResponse
-	6, // 8: videoservice.VideoService.DeleteVideo:output_type -> videoservice.DeleteVideoResponse
-	8, // 9: videoservice.VideoService.UpdateVideoVisibility:output_type -> videoservice.UpdateVideoVisibilityResponse
-	6, // [6:10] is the sub-list for method output_type
-	2, // [2:6] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	30, // 0: videoservice.VideoInfoResponse.qualities:type_name -> videoservice.VideoInfoResponse.QualitiesEntry
+	31, // 1: videoservice.VideoInfoResponse.titles:type_name -> videoservice.VideoInfoResponse.TitlesEntry
+	2,  // 2: videoservice.PreviewUserVideo.titles:type_name -> videoservice.VideoTitles
+	7,  // 3: videoservice.GetUserVideosResponse.videos:type_name -> videoservice.PreviewUserVideo
+	7,  // 4: videoservice.VideoRecommendationResponse.videos:type_name -> videoservice.PreviewUserVideo
+	16, // 5: videoservice.VideoComment.user:type_name -> videoservice.User
+	17, // 6: videoservice.VideoCommentResponse.comments:type_name -> videoservice.VideoComment
+	7,  // 7: videoservice.UserSubscriptionVideosResponse.videos:type_name -> videoservice.PreviewUserVideo
+	7,  // 8: videoservice.UserLikedVideosResponse.videos:type_name -> videoservice.PreviewUserVideo
+	0,  // 9: videoservice.VideoService.UploadVideo:input_type -> videoservice.UploadVideoRequest
+	8,  // 10: videoservice.VideoService.GetUserVideos:input_type -> videoservice.GetUserVideosRequest
+	9,  // 11: videoservice.VideoService.DeleteVideo:input_type -> videoservice.DeleteVideoRequest
+	11, // 12: videoservice.VideoService.UpdateVideoVisibility:input_type -> videoservice.UpdateVideoVisibilityRequest
+	3,  // 13: videoservice.VideoService.AddComment:input_type -> videoservice.AddCommentRequest
+	5,  // 14: videoservice.VideoService.GetVideo:input_type -> videoservice.VideoInfoRequest
+	14, // 15: videoservice.VideoService.GetVideoRecommendations:input_type -> videoservice.VideoRecommendationRequest
+	18, // 16: videoservice.VideoService.GetVideoComments:input_type -> videoservice.VideoCommentRequest
+	20, // 17: videoservice.VideoService.AddVideoReaction:input_type -> videoservice.AddVideoReactionRequest
+	22, // 18: videoservice.VideoService.RemoveVideoReaction:input_type -> videoservice.RemoveVideoReactionRequest
+	24, // 19: videoservice.VideoService.SubscribeToUser:input_type -> videoservice.UserSubscribeRequest
+	26, // 20: videoservice.VideoService.GetUserSubscriptionVideos:input_type -> videoservice.UserSubscriptionVideosRequest
+	28, // 21: videoservice.VideoService.GetUserLikedVideos:input_type -> videoservice.UserLikedVideosRequest
+	1,  // 22: videoservice.VideoService.UploadVideo:output_type -> videoservice.UploadVideoResponse
+	13, // 23: videoservice.VideoService.GetUserVideos:output_type -> videoservice.GetUserVideosResponse
+	10, // 24: videoservice.VideoService.DeleteVideo:output_type -> videoservice.DeleteVideoResponse
+	12, // 25: videoservice.VideoService.UpdateVideoVisibility:output_type -> videoservice.UpdateVideoVisibilityResponse
+	4,  // 26: videoservice.VideoService.AddComment:output_type -> videoservice.AddCommentResponse
+	6,  // 27: videoservice.VideoService.GetVideo:output_type -> videoservice.VideoInfoResponse
+	15, // 28: videoservice.VideoService.GetVideoRecommendations:output_type -> videoservice.VideoRecommendationResponse
+	19, // 29: videoservice.VideoService.GetVideoComments:output_type -> videoservice.VideoCommentResponse
+	21, // 30: videoservice.VideoService.AddVideoReaction:output_type -> videoservice.AddVideoReactionResponse
+	23, // 31: videoservice.VideoService.RemoveVideoReaction:output_type -> videoservice.RemoveVideoReactionResponse
+	25, // 32: videoservice.VideoService.SubscribeToUser:output_type -> videoservice.UserSubscribeResponse
+	27, // 33: videoservice.VideoService.GetUserSubscriptionVideos:output_type -> videoservice.UserSubscriptionVideosResponse
+	29, // 34: videoservice.VideoService.GetUserLikedVideos:output_type -> videoservice.UserLikedVideosResponse
+	22, // [22:35] is the sub-list for method output_type
+	9,  // [9:22] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_internals_api_grpc_proto_VideoService_proto_init() }
@@ -749,7 +2061,7 @@ func file_internals_api_grpc_proto_VideoService_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_internals_api_grpc_proto_VideoService_proto_rawDesc), len(file_internals_api_grpc_proto_VideoService_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   32,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
