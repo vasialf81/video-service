@@ -1434,6 +1434,7 @@ type AddVideoReactionRequest struct {
 	VideoHash     string                 `protobuf:"bytes,1,opt,name=videoHash,proto3" json:"videoHash,omitempty"`
 	UserID        string                 `protobuf:"bytes,2,opt,name=userID,proto3" json:"userID,omitempty"`
 	Reaction      int32                  `protobuf:"varint,3,opt,name=reaction,proto3" json:"reaction,omitempty"`
+	UserType      int32                  `protobuf:"varint,4,opt,name=userType,proto3" json:"userType,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1485,6 +1486,13 @@ func (x *AddVideoReactionRequest) GetUserID() string {
 func (x *AddVideoReactionRequest) GetReaction() int32 {
 	if x != nil {
 		return x.Reaction
+	}
+	return 0
+}
+
+func (x *AddVideoReactionRequest) GetUserType() int32 {
+	if x != nil {
+		return x.UserType
 	}
 	return 0
 }
@@ -2467,11 +2475,12 @@ const file_internals_api_grpc_proto_VideoService_proto_rawDesc = "" +
 	"\x06userID\x18\x04 \x01(\tR\x06userID\x12\x1a\n" +
 	"\buserType\x18\x05 \x01(\x05R\buserType\"N\n" +
 	"\x14VideoCommentResponse\x126\n" +
-	"\bcomments\x18\x01 \x03(\v2\x1a.videoservice.VideoCommentR\bcomments\"k\n" +
+	"\bcomments\x18\x01 \x03(\v2\x1a.videoservice.VideoCommentR\bcomments\"\x87\x01\n" +
 	"\x17AddVideoReactionRequest\x12\x1c\n" +
 	"\tvideoHash\x18\x01 \x01(\tR\tvideoHash\x12\x16\n" +
 	"\x06userID\x18\x02 \x01(\tR\x06userID\x12\x1a\n" +
-	"\breaction\x18\x03 \x01(\x05R\breaction\"8\n" +
+	"\breaction\x18\x03 \x01(\x05R\breaction\x12\x1a\n" +
+	"\buserType\x18\x04 \x01(\x05R\buserType\"8\n" +
 	"\x18AddVideoReactionResponse\x12\x1c\n" +
 	"\tisSuccess\x18\x01 \x01(\bR\tisSuccess\"R\n" +
 	"\x1aRemoveVideoReactionRequest\x12\x1c\n" +

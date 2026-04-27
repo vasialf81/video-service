@@ -156,6 +156,7 @@ message AddVideoReactionRequest {
     string videoHash = 1;
     string userID = 2;
     int32 reaction = 3;
+    int32 userType = 4;
 }
 
 message AddVideoReactionResponse {

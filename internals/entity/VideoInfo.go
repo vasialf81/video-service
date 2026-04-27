@@ -21,5 +21,5 @@ type VideoInfo struct {
 	Hash                    string
 	Lang                    string
 	Duration                int
-	VideoEmbeddings         []float64
+	VideoEmbeddings         []float32
 }

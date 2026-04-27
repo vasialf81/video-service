@@ -215,20 +215,6 @@ func (s *GRPCVideoService) AddVideoReaction(ctx context.Context, req *pb.AddVide
 	return res, nil
 }
 
-func (s *GRPCVideoService) RemoveVideoReaction(ctx context.Context, req *pb.RemoveVideoReactionRequest) (*pb.RemoveVideoReactionResponse, error) {
-	res, err := s.VideoService.RemoveVideoReaction(ctx, req)
-	if err != nil {
-		if err == customerrors.ErrInternal {
-			err = status.Error(codes.Internal, "Internal server error")
-		} else {
-			err = status.Error(codes.InvalidArgument, err.Error())
-		}
-		return nil, err
-	}
-
-	return res, nil
-}
-
 func (s *GRPCVideoService) SubscribeToUser(ctx context.Context, req *pb.UserSubscribeRequest) (*pb.UserSubscribeResponse, error) {
 	res, err := s.VideoService.SubscribeToUser(ctx, req)
 	if err != nil {
@@ -273,34 +259,6 @@ func (s *GRPCVideoService) GetUserLikedVideos(ctx context.Context, req *pb.UserL
 
 func (s *GRPCVideoService) GetUserHistory(ctx context.Context, req *pb.UserHistoryVideosRequest) (*pb.UserHistoryVideosResponse, error) {
 	res, err := s.VideoService.GetUserHistory(ctx, req)
-	if err != nil {
-		if err == customerrors.ErrInternal {
-			err = status.Error(codes.Internal, "Internal server error")
-		} else {
-			err = status.Error(codes.InvalidArgument, err.Error())
-		}
-		return nil, err
-	}
-
-	return res, nil
-}
-
-func (s *GRPCVideoService) AddCommentReaction(ctx context.Context, req *pb.AddCommentReactionRequest) (*pb.AddCommentReactionResponse, error) {
-	res, err := s.VideoService.AddCommentReaction(ctx, req)
-	if err != nil {
-		if err == customerrors.ErrInternal {
-			err = status.Error(codes.Internal, "Internal server error")
-		} else {
-			err = status.Error(codes.InvalidArgument, err.Error())
-		}
-		return nil, err
-	}
-
-	return res, nil
-}
-
-func (s *GRPCVideoService) RemoveCommentReaction(ctx context.Context, req *pb.RemoveCommentReactionRequest) (*pb.RemoveCommentReactionResponse, error) {
-	res, err := s.VideoService.RemoveCommentReaction(ctx, req)
 	if err != nil {
 		if err == customerrors.ErrInternal {
 			err = status.Error(codes.Internal, "Internal server error")

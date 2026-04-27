@@ -246,7 +246,7 @@ func (r *VideoRepository) GetVideoInfo(ctx context.Context, videoHash string) (e
 		Hash               string            `bson:"hash"`
 		Lang               string            `bson:"lang"`
 		Duration           int               `bson:"duration"`
-		VideoEmbeddings    []float64         `bson:"videoEmbeddings"`
+		VideoEmbeddings    []float32         `bson:"videoEmbeddings"`
 	}
 
 	// Query the database using FindOne to fetch the video info
@@ -419,8 +419,8 @@ func (r *VideoRepository) AddComment(ctx context.Context, comment entity.AddComm
 	return fmt.Sprintf("%v", result.InsertedID), nil
 }
 
-func (r *VideoRepository) GetUsersVideoReaction(ctx context.Context, videoHash, userID string) (entity.UserReaction, error) {
-	collection := r.DB_CONNECTION.Collection("video_reactions")
+func (r *VideoRepository) GetUsersVideoReaction(ctx context.Context, videoID, userID string) (entity.UserReaction, error) {
+	collection := r.DB_CONNECTION.Collection("VideoReaction")
 
 	// Define a local struct to decode the result
 	var result struct {
@@ -429,7 +429,7 @@ func (r *VideoRepository) GetUsersVideoReaction(ctx context.Context, videoHash, 
 
 	// Filter by video_id (hash) and user_id
 	filter := bson.M{
-		"video_id": videoHash,
+		"video_id": videoID,
 		"user_id":  userID,
 	}
 
@@ -726,9 +726,9 @@ func (r *VideoRepository) GetUserHistory(ctx context.Context, userID string, off
 	return finalVideos, nil
 }
 
-func (r *VideoRepository) GetVideoEmbeddings(ctx context.Context, videoHashes []string) ([][]float64, error) {
+func (r *VideoRepository) GetVideoEmbeddings(ctx context.Context, videoHashes []string) ([][]float32, error) {
 	if len(videoHashes) == 0 {
-		return [][]float64{}, nil
+		return [][]float32{}, nil
 	}
 
 	collection := r.DB_CONNECTION.Collection("Video")
@@ -744,10 +744,12 @@ func (r *VideoRepository) GetVideoEmbeddings(ctx context.Context, videoHashes []
 	if err != nil {
 		return nil, fmt.Errorf("failed to find video embeddings: %w", err)
 	}
-	defer cursor.Close(ctx)
+	defer func() {
+		_ = cursor.Close(ctx)
+	}()
 
 	// 3. Map results by hash to maintain the input order later
-	embeddingMap := make(map[string][]float64)
+	embeddingMap := make(map[string][]float32)
 
 	for cursor.Next(ctx) {
 		var result struct {
@@ -759,16 +761,16 @@ func (r *VideoRepository) GetVideoEmbeddings(ctx context.Context, videoHashes []
 		}
 
 		// Convert float32 slice to float64 slice
-		conv := make([]float64, len(result.Embeddings))
+		conv := make([]float32, len(result.Embeddings))
 		for i, v := range result.Embeddings {
-			conv[i] = float64(v)
+			conv[i] = float32(v)
 		}
 		embeddingMap[result.Hash] = conv
 	}
 
 	// 4. Construct the final slice in the same order as the input videoHashes
 	// This is crucial for matching the vectors back to the requested IDs
-	finalEmbeddings := make([][]float64, 0, len(videoHashes))
+	finalEmbeddings := make([][]float32, 0, len(videoHashes))
 	for _, hash := range videoHashes {
 		if emb, exists := embeddingMap[hash]; exists {
 			finalEmbeddings = append(finalEmbeddings, emb)
@@ -785,7 +787,7 @@ func (r *VideoRepository) GetUserLikedVideos(ctx context.Context, userID string)
 	// Assuming reaction_type 1 represents a 'LIKE'
 	filter := bson.M{
 		"user_id":       userID,
-		"reaction_type": 1,
+		"reaction_type": entity.LIKE,
 	}
 
 	opts := options.Find().SetSort(bson.D{{Key: "timestamp", Value: -1}})
@@ -794,7 +796,9 @@ func (r *VideoRepository) GetUserLikedVideos(ctx context.Context, userID string)
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch liked reactions: %w", err)
 	}
-	defer cursor.Close(ctx)
+	defer func() {
+		_ = cursor.Close(ctx)
+	}()
 
 	var likedVideoIDs []bson.ObjectID
 	for cursor.Next(ctx) {
@@ -816,7 +820,9 @@ func (r *VideoRepository) GetUserLikedVideos(ctx context.Context, userID string)
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch videos: %w", err)
 	}
-	defer videoCursor.Close(ctx)
+	defer func() {
+		_ = videoCursor.Close(ctx)
+	}()
 
 	// Map videos by their ID string to preserve chronological "Like" order later
 	videoMap := make(map[string]bson.M)
@@ -896,7 +902,9 @@ func (r *VideoRepository) GetUserSubscriptions(ctx context.Context, userID strin
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch user subscriptions: %w", err)
 	}
-	defer cursor.Close(ctx)
+	defer func() {
+		_ = cursor.Close(ctx)
+	}()
 
 	// Using a slice of structs to decode efficiently
 	var results []struct {
@@ -937,7 +945,9 @@ func (r *VideoRepository) GetPreviewUserVideoInfo(ctx context.Context, videoIds 
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch video previews: %w", err)
 	}
-	defer cursor.Close(ctx)
+	defer func() {
+		_ = cursor.Close(ctx)
+	}()
 
 	videoMap := make(map[string]bson.M)
 	var authorIDs []string
@@ -997,4 +1007,202 @@ func (r *VideoRepository) GetPreviewUserVideoInfo(ctx context.Context, videoIds 
 	}
 
 	return finalVideos, nil
+}
+
+func (r *VideoRepository) SetUserVideoReaction(ctx context.Context, userID string, videoID string, reaction entity.UserReaction, timestamp int) error {
+	reactionCollection := r.DB_CONNECTION.Collection("VideoReaction")
+
+	// Convert string IDs to ObjectID if your schema uses them,
+	// otherwise use the strings directly if your DB stores them as UUID strings.
+	uid, err := bson.ObjectIDFromHex(userID)
+	if err != nil {
+		return fmt.Errorf("invalid user id: %w", err)
+	}
+
+	vid, err := bson.ObjectIDFromHex(videoID)
+	if err != nil {
+		return fmt.Errorf("invalid video id: %w", err)
+	}
+
+	// Filter to find the specific reaction record
+	filter := bson.M{
+		"user_id":  uid,
+		"video_id": vid,
+	}
+
+	// Data to update/insert
+	update := bson.M{
+		"$set": bson.M{
+			"reaction_type": int32(reaction),
+			"timestamp":     timestamp,
+		},
+	}
+
+	// Upsert: true creates the document if it doesn't exist
+	opts := options.UpdateOne().SetUpsert(true)
+
+	_, err = reactionCollection.UpdateOne(ctx, filter, update, opts)
+	if err != nil {
+		return fmt.Errorf("failed to set user reaction: %w", err)
+	}
+
+	return nil
+}
+
+func (r *VideoRepository) SubscribeToUser(ctx context.Context, userID string, subscriptionUserID string, timestamp int) (bool, error) {
+	collection := r.DB_CONNECTION.Collection("UserSubscription")
+
+	// Filter to identify the unique relationship between the two users
+	filter := bson.M{
+		"user_id":            userID,
+		"subscribed_user_id": subscriptionUserID,
+	}
+
+	// 1. Attempt to delete the record (Unsubscribe)
+	result, err := collection.DeleteOne(ctx, filter)
+	if err != nil {
+		return false, fmt.Errorf("failed to execute unsubscribe check: %w", err)
+	}
+
+	// 2. If a document was deleted, the user has now UN-subscribed
+	// Return false (current status: not subscribed)
+	if result.DeletedCount > 0 {
+		return false, nil
+	}
+
+	// 3. If no document was deleted, create the subscription (Subscribe)
+	newSubscription := bson.M{
+		"user_id":            userID,
+		"subscribed_user_id": subscriptionUserID,
+		"datetime":           int32(timestamp),
+	}
+
+	_, err = collection.InsertOne(ctx, newSubscription)
+	if err != nil {
+		return false, fmt.Errorf("failed to insert subscription: %w", err)
+	}
+
+	// 4. Return true (current status: subscribed)
+	return true, nil
+}
+
+func (r *VideoRepository) IncreaseSubscriptionCount(ctx context.Context, userID string, count int) error {
+	statsCollection := r.DB_CONNECTION.Collection("UserStatistic")
+
+	// 1. Convert string ID to ObjectID
+	objID, err := bson.ObjectIDFromHex(userID)
+	if err != nil {
+		return fmt.Errorf("invalid userID format: %w", err)
+	}
+
+	// 2. Update the document using the $inc operator
+	_, err = statsCollection.UpdateOne(
+		ctx,
+		bson.M{"_id": objID},
+		bson.M{"$inc": bson.M{"subscription_count": int32(count)}},
+		options.UpdateOne(),
+	)
+
+	if err != nil {
+		return fmt.Errorf("failed to update subscription count: %w", err)
+	}
+
+	return nil
+}
+
+func (r *VideoRepository) SearchVideos(ctx context.Context, searchPhrase string, videoCount, offset int, isToGetPrivate bool) ([]entity.PreviewUserVideo, error) {
+	var videos []entity.PreviewUserVideo
+	collection := r.DB_CONNECTION.Collection("Video")
+
+	// 1. Construct the filter
+	filter := bson.M{}
+
+	// If isToGetPrivate is false, only show public videos
+	if !isToGetPrivate {
+		filter["visibility_type"] = entity.VideoPublic
+	}
+
+	// Apply search filter on title/description
+	if searchPhrase != "" {
+		filter["$or"] = createSearchFilter(searchPhrase)
+	}
+
+	// 2. Define FindOptions (Defaulting to Latest for search)
+	findOptions := options.Find().
+		SetSort(bson.D{{Key: "timestamp", Value: -1}}).
+		SetLimit(int64(videoCount)).
+		SetSkip(int64(offset))
+
+	// 3. Execute Query
+	cursor, err := collection.Find(ctx, filter, findOptions)
+	if err != nil {
+		return nil, fmt.Errorf("failed to search videos: %w", err)
+	}
+	defer func() { _ = cursor.Close(ctx) }()
+
+	// Temporary slice to hold raw data while we collect author IDs
+	type rawVideoData struct {
+		data     bson.M
+		authorID string
+	}
+	var rawResults []rawVideoData
+	authorIDsSet := make(map[string]struct{})
+
+	for cursor.Next(ctx) {
+		var raw bson.M
+		if err := cursor.Decode(&raw); err != nil {
+			return nil, err
+		}
+
+		aID := raw["author_id"].(string)
+		authorIDsSet[aID] = struct{}{}
+		rawResults = append(rawResults, rawVideoData{data: raw, authorID: aID})
+	}
+
+	// 4. Batch fetch all Authors involved in the search results
+	uniqueAuthorIDs := make([]string, 0, len(authorIDsSet))
+	for id := range authorIDsSet {
+		uniqueAuthorIDs = append(uniqueAuthorIDs, id)
+	}
+
+	authorsPreview, err := r.GetUsersPreviewView(ctx, uniqueAuthorIDs)
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch authors for search: %w", err)
+	}
+
+	// Map authors for quick lookup by ID
+	authorMap := make(map[string]UserPreviewView)
+	for _, a := range authorsPreview {
+		authorMap[a.ID.Hex()] = a
+	}
+
+	// 5. Final Mapping
+	for _, item := range rawResults {
+		raw := item.data
+		author := authorMap[item.authorID]
+
+		// Handle titles bson.D
+		titleDict, _ := raw["titles"].(bson.D)
+		langCodeToLang := make(map[int]string)
+		for _, titleItem := range titleDict {
+			val, _ := titleItem.Value.(string)
+			langCode, _ := entity.LanguageFromString(titleItem.Key)
+			langCodeToLang[int(langCode)] = val
+		}
+
+		videos = append(videos, entity.PreviewUserVideo{
+			Titles:           langCodeToLang,
+			ThumbnailSrc:     raw["preview_image_ref"].(string),
+			CreatedTimestamp: int(raw["timestamp"].(int32)),
+			Views:            int(raw["views_count"].(int32)),
+			VisibilityType:   entity.VideoVisibilityType(raw["visibility_type"].(int32)),
+			VideoHash:        raw["hash"].(string),
+			AuthorID:         item.authorID,
+			AuthorAvatar:     author.Avatar,
+			AuthorName:       author.Name,
+			Duration:         int(raw["duration"].(int32)),
+		})
+	}
+
+	return videos, nil
 }
