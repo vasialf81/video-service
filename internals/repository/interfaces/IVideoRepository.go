@@ -2,6 +2,7 @@ package interfaces
 
 import (
 	"context"
+	"video-platform/video-service/internals/api/grpc/pb"
 	"video-platform/video-service/internals/entity"
 )
 
@@ -11,8 +12,10 @@ type IVideoRepository interface {
 	GetVideoAuthorID(ctx context.Context, videoHash string) (string, error)
 	SetVideoVisibility(ctx context.Context, videoHash string, visibility entity.VideoVisibilityType) error
 	DeleteVideo(ctx context.Context, videoHash string) error
-	AddComment(ctx context.Context, comment entity.AddComment) error
+	AddComment(ctx context.Context, comment entity.AddComment) (string, error)
 	GetUsersVideoReaction(ctx context.Context, videoHash, userID string) (entity.UserReaction, error)
 	IncreaseVideoViewCount(ctx context.Context, videoHash string) error
+	IncreaseVideoCommentsCount(ctx context.Context, videoHash string) error
 	AddVideoToUserHistory(ctx context.Context, videoHash, userID string, timestamp int) error
+	GetVideoComments(ctx context.Context, videoHash string, offset int, count int) ([]*pb.VideoComment, error)
 }

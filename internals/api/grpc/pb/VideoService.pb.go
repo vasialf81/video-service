@@ -288,6 +288,7 @@ func (x *AddCommentRequest) GetParentComment() string {
 type AddCommentResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	IsSuccess     bool                   `protobuf:"varint,1,opt,name=isSuccess,proto3" json:"isSuccess,omitempty"`
+	CommentID     string                 `protobuf:"bytes,2,opt,name=commentID,proto3" json:"commentID,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -327,6 +328,13 @@ func (x *AddCommentResponse) GetIsSuccess() bool {
 		return x.IsSuccess
 	}
 	return false
+}
+
+func (x *AddCommentResponse) GetCommentID() string {
+	if x != nil {
+		return x.CommentID
+	}
+	return ""
 }
 
 type VideoInfoRequest struct {
@@ -390,12 +398,13 @@ func (x *VideoInfoRequest) GetUserType() int32 {
 }
 
 type VideoAuthor struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Avatar        string                 `protobuf:"bytes,2,opt,name=avatar,proto3" json:"avatar,omitempty"`
-	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Id                string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Avatar            string                 `protobuf:"bytes,2,opt,name=avatar,proto3" json:"avatar,omitempty"`
+	Name              string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	SubscriptionCount int32                  `protobuf:"varint,4,opt,name=subscriptionCount,proto3" json:"subscriptionCount,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *VideoAuthor) Reset() {
@@ -447,6 +456,13 @@ func (x *VideoAuthor) GetName() string {
 		return x.Name
 	}
 	return ""
+}
+
+func (x *VideoAuthor) GetSubscriptionCount() int32 {
+	if x != nil {
+		return x.SubscriptionCount
+	}
+	return 0
 }
 
 type VideoInfoResponse struct {
@@ -1186,17 +1202,17 @@ func (x *User) GetThumbnailSrc() string {
 }
 
 type VideoComment struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	User          *User                  `protobuf:"bytes,2,opt,name=user,proto3" json:"user,omitempty"`
-	ParentComment string                 `protobuf:"bytes,3,opt,name=parentComment,proto3" json:"parentComment,omitempty"`
-	Text          string                 `protobuf:"bytes,4,opt,name=text,proto3" json:"text,omitempty"`
-	LikeCount     int32                  `protobuf:"varint,5,opt,name=like_count,json=likeCount,proto3" json:"like_count,omitempty"`
-	DislikeCount  int32                  `protobuf:"varint,6,opt,name=dislike_count,json=dislikeCount,proto3" json:"dislike_count,omitempty"`
-	Timestamp     int64                  `protobuf:"varint,7,opt,name=timestamp,proto3" json:"timestamp,omitempty"` // Unix timestamp
-	UserReaction  int32                  `protobuf:"varint,8,opt,name=userReaction,proto3" json:"userReaction,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	User            *User                  `protobuf:"bytes,2,opt,name=user,proto3" json:"user,omitempty"`
+	ParentCommentID string                 `protobuf:"bytes,3,opt,name=parentCommentID,proto3" json:"parentCommentID,omitempty"`
+	Text            string                 `protobuf:"bytes,4,opt,name=text,proto3" json:"text,omitempty"`
+	LikeCount       int32                  `protobuf:"varint,5,opt,name=like_count,json=likeCount,proto3" json:"like_count,omitempty"`
+	DislikeCount    int32                  `protobuf:"varint,6,opt,name=dislike_count,json=dislikeCount,proto3" json:"dislike_count,omitempty"`
+	Timestamp       int64                  `protobuf:"varint,7,opt,name=timestamp,proto3" json:"timestamp,omitempty"` // Unix timestamp
+	UserReaction    int32                  `protobuf:"varint,8,opt,name=userReaction,proto3" json:"userReaction,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *VideoComment) Reset() {
@@ -1243,9 +1259,9 @@ func (x *VideoComment) GetUser() *User {
 	return nil
 }
 
-func (x *VideoComment) GetParentComment() string {
+func (x *VideoComment) GetParentCommentID() string {
 	if x != nil {
-		return x.ParentComment
+		return x.ParentCommentID
 	}
 	return ""
 }
@@ -1291,6 +1307,7 @@ type VideoCommentRequest struct {
 	Offset        int32                  `protobuf:"varint,2,opt,name=offset,proto3" json:"offset,omitempty"`
 	Count         int32                  `protobuf:"varint,3,opt,name=count,proto3" json:"count,omitempty"`
 	UserID        string                 `protobuf:"bytes,4,opt,name=userID,proto3" json:"userID,omitempty"`
+	UserType      int32                  `protobuf:"varint,5,opt,name=userType,proto3" json:"userType,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1351,6 +1368,13 @@ func (x *VideoCommentRequest) GetUserID() string {
 		return x.UserID
 	}
 	return ""
+}
+
+func (x *VideoCommentRequest) GetUserType() int32 {
+	if x != nil {
+		return x.UserType
+	}
+	return 0
 }
 
 type VideoCommentResponse struct {
@@ -2340,17 +2364,19 @@ const file_internals_api_grpc_proto_VideoService_proto_rawDesc = "" +
 	"\tvideoHash\x18\x02 \x01(\tR\tvideoHash\x12\x12\n" +
 	"\x04text\x18\x03 \x01(\tR\x04text\x12\x1c\n" +
 	"\ttimestamp\x18\x04 \x01(\x03R\ttimestamp\x12$\n" +
-	"\rparentComment\x18\x05 \x01(\tR\rparentComment\"2\n" +
+	"\rparentComment\x18\x05 \x01(\tR\rparentComment\"P\n" +
 	"\x12AddCommentResponse\x12\x1c\n" +
-	"\tisSuccess\x18\x01 \x01(\bR\tisSuccess\"d\n" +
+	"\tisSuccess\x18\x01 \x01(\bR\tisSuccess\x12\x1c\n" +
+	"\tcommentID\x18\x02 \x01(\tR\tcommentID\"d\n" +
 	"\x10VideoInfoRequest\x12\x1c\n" +
 	"\tvideoHash\x18\x01 \x01(\tR\tvideoHash\x12\x16\n" +
 	"\x06userID\x18\x02 \x01(\tR\x06userID\x12\x1a\n" +
-	"\buserType\x18\x03 \x01(\x05R\buserType\"I\n" +
+	"\buserType\x18\x03 \x01(\x05R\buserType\"w\n" +
 	"\vVideoAuthor\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
 	"\x06avatar\x18\x02 \x01(\tR\x06avatar\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\"\x9c\x05\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12,\n" +
+	"\x11subscriptionCount\x18\x04 \x01(\x05R\x11subscriptionCount\"\x9c\x05\n" +
 	"\x11VideoInfoResponse\x12\x1c\n" +
 	"\ttimestamp\x18\x01 \x01(\x03R\ttimestamp\x12\x1d\n" +
 	"\n" +
@@ -2414,22 +2440,23 @@ const file_internals_api_grpc_proto_VideoService_proto_rawDesc = "" +
 	"\x04User\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12#\n" +
-	"\rthumbnail_src\x18\x03 \x01(\tR\fthumbnailSrc\"\x86\x02\n" +
+	"\rthumbnail_src\x18\x03 \x01(\tR\fthumbnailSrc\"\x8a\x02\n" +
 	"\fVideoComment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12&\n" +
-	"\x04user\x18\x02 \x01(\v2\x12.videoservice.UserR\x04user\x12$\n" +
-	"\rparentComment\x18\x03 \x01(\tR\rparentComment\x12\x12\n" +
+	"\x04user\x18\x02 \x01(\v2\x12.videoservice.UserR\x04user\x12(\n" +
+	"\x0fparentCommentID\x18\x03 \x01(\tR\x0fparentCommentID\x12\x12\n" +
 	"\x04text\x18\x04 \x01(\tR\x04text\x12\x1d\n" +
 	"\n" +
 	"like_count\x18\x05 \x01(\x05R\tlikeCount\x12#\n" +
 	"\rdislike_count\x18\x06 \x01(\x05R\fdislikeCount\x12\x1c\n" +
 	"\ttimestamp\x18\a \x01(\x03R\ttimestamp\x12\"\n" +
-	"\fuserReaction\x18\b \x01(\x05R\fuserReaction\"y\n" +
+	"\fuserReaction\x18\b \x01(\x05R\fuserReaction\"\x95\x01\n" +
 	"\x13VideoCommentRequest\x12\x1c\n" +
 	"\tvideoHash\x18\x01 \x01(\tR\tvideoHash\x12\x16\n" +
 	"\x06offset\x18\x02 \x01(\x05R\x06offset\x12\x14\n" +
 	"\x05count\x18\x03 \x01(\x05R\x05count\x12\x16\n" +
-	"\x06userID\x18\x04 \x01(\tR\x06userID\"N\n" +
+	"\x06userID\x18\x04 \x01(\tR\x06userID\x12\x1a\n" +
+	"\buserType\x18\x05 \x01(\x05R\buserType\"N\n" +
 	"\x14VideoCommentResponse\x126\n" +
 	"\bcomments\x18\x01 \x03(\v2\x1a.videoservice.VideoCommentR\bcomments\"k\n" +
 	"\x17AddVideoReactionRequest\x12\x1c\n" +

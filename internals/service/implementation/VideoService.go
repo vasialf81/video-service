@@ -220,9 +220,9 @@ func (s *VideoService) UpdateVideoVisibility(ctx context.Context, videoHash stri
 	return nil
 }
 
-func (s *VideoService) AddComment(ctx context.Context, comment entity.AddComment) error {
+func (s *VideoService) AddComment(ctx context.Context, comment entity.AddComment) (string, error) {
 	if len(comment.Text) > 300 {
-		return errors.New("comment text is too big")
+		return "", errors.New("comment text is too big")
 	}
 
 	videoHash := comment.VideoHash
@@ -230,20 +230,22 @@ func (s *VideoService) AddComment(ctx context.Context, comment entity.AddComment
 
 	if err != nil {
 		log.WithError(err).WithField("videoHash", videoHash).Error("couldn't get video info")
-		return errors.New("video doesn't exist")
+		return "", errors.New("video doesn't exist")
 	}
 
 	if videoInfo.ID == "" {
-		return errors.New("video wasn't found")
+		return "", errors.New("video wasn't found")
 	}
 
-	err = s.VideoRepository.AddComment(ctx, comment)
+	commentID, err := s.VideoRepository.AddComment(ctx, comment)
 	if err != nil {
 		log.WithError(err).WithField("videoHash", videoHash).WithField("userID", comment.AuthorID).Error("couldn't add a comment to the video")
-		return customerrors.ErrInternal
+		return "", customerrors.ErrInternal
 	}
 
-	return nil
+	_ = s.VideoRepository.IncreaseVideoCommentsCount(ctx, videoHash)
+
+	return commentID, nil
 }
 
 func (s *VideoService) GetVideo(ctx context.Context, videoReq *pb.VideoInfoRequest) (*pb.VideoInfoResponse, error) {
@@ -291,9 +293,8 @@ func (s *VideoService) GetVideo(ctx context.Context, videoReq *pb.VideoInfoReque
 
 	qualities := make(map[int32]string)
 	for _, v := range videoInfo.AvailableQualities {
-		// You might need strconv.Atoi(k) if your map keys are strings representing numbers
 		valInt, _ := strconv.Atoi(v)
-		qualities[int32(valInt)] = v // Replace '0' with appropriate logic for your quality keys
+		qualities[int32(valInt)] = v
 	}
 
 	// Convert Titles from map[int]string to map[int32]string
@@ -316,15 +317,54 @@ func (s *VideoService) GetVideo(ctx context.Context, videoReq *pb.VideoInfoReque
 		Duration:        int32(videoInfo.Duration),
 		UserReaction:    int32(userReaction),
 		Author: &pb.VideoAuthor{
-			Id:     videoInfo.AuthorID,
-			Avatar: videoInfo.AuthorAvatar,
-			Name:   videoInfo.AuthorName,
+			Id:                videoInfo.AuthorID,
+			Avatar:            videoInfo.AuthorAvatar,
+			Name:              videoInfo.AuthorName,
+			SubscriptionCount: int32(videoInfo.AuthorSubscriptionCount),
 		},
 	}, nil
 }
 func (s *VideoService) GetVideoComments(ctx context.Context, req *pb.VideoCommentRequest) (*pb.VideoCommentResponse, error) {
-	panic("")
+	count := int(req.Count)
+	offset := int(req.Offset)
+	userID := req.UserID
+	videoHash := req.VideoHash
+	userType := entity.UserType(req.UserType)
+
+	if !userType.IsValid() || videoHash == "" {
+		return &pb.VideoCommentResponse{}, errors.New("invalid parameters is given")
+	}
+
+	if count > 20 {
+		count = 20
+	}
+
+	if offset < 0 {
+		offset = 0
+	}
+
+	videoInfo, err := s.VideoRepository.GetVideoInfo(ctx, videoHash)
+	if err != nil || videoInfo.AuthorID == "" {
+		log.WithError(err).WithField("videoHash", videoHash).Error("couldn't get video info")
+		return &pb.VideoCommentResponse{}, errors.New("video doesn't exist")
+	}
+
+	// the video is indecent or not public, and it's not the admin or author
+	if (videoInfo.IsIndecent || videoInfo.VisibilityType != entity.VideoPublic) && userID != videoInfo.AuthorID && !userType.IsAdmin() {
+		return &pb.VideoCommentResponse{}, errors.New("video doesn't exist")
+	}
+
+	comments, err := s.VideoRepository.GetVideoComments(ctx, videoHash, offset, count)
+	if err != nil {
+		log.WithError(err).WithField("videoHash", videoHash).Error("couldn't get video comments")
+		return &pb.VideoCommentResponse{}, customerrors.ErrInternal
+	}
+
+	return &pb.VideoCommentResponse{
+		Comments: comments,
+	}, nil
 }
+
 func (s *VideoService) GetVideoRecommendations(ctx context.Context, req *pb.VideoRecommendationRequest) (*pb.VideoRecommendationResponse, error) {
 	panic("")
 }

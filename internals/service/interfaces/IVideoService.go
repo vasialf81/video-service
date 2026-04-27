@@ -16,7 +16,7 @@ type IVideoService interface {
 
 	DeleteVideo(ctx context.Context, videoHash string, userID string) error
 	UpdateVideoVisibility(ctx context.Context, videoHash string, userID string, desiredVisbility int) error
-	AddComment(ctx context.Context, comment entity.AddComment) error
+	AddComment(ctx context.Context, comment entity.AddComment) (string, error)
 	GetVideo(ctx context.Context, getVideoReq *pb.VideoInfoRequest) (*pb.VideoInfoResponse, error)
 	GetVideoComments(ctx context.Context, req *pb.VideoCommentRequest) (*pb.VideoCommentResponse, error)
 	GetVideoRecommendations(ctx context.Context, req *pb.VideoRecommendationRequest) (*pb.VideoRecommendationResponse, error)

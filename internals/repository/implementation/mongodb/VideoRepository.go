@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"video-platform/video-service/internals/api/grpc/pb"
 	"video-platform/video-service/internals/entity"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
@@ -37,35 +38,77 @@ func createSearchFilter(searchPhrase string) []bson.M {
 }
 
 type UserPreviewView struct {
-	Avatar string `bson:"avatar_img_ref"`
-	Name   string `bson:"username"`
+	Avatar            string        `bson:"avatar_img_ref"`
+	Name              string        `bson:"username"`
+	SubscriptionCount int32         `bson:"subscription_count"`
+	ID                bson.ObjectID `bson:"_id"`
 }
 
-func (r *VideoRepository) GetUserView(ctx context.Context, userID string) (UserPreviewView, error) {
-	collection := r.DB_CONNECTION.Collection("User")
+func (r *VideoRepository) GetUsersPreviewView(ctx context.Context, userIDs []string) ([]UserPreviewView, error) {
+	userCollection := r.DB_CONNECTION.Collection("User")
+	statsCollection := r.DB_CONNECTION.Collection("UserStatistic")
 
-	// Convert string ID to ObjectID
-	objectID, err := bson.ObjectIDFromHex(userID)
-	if err != nil {
-		// Invalid ID format
-		return UserPreviewView{}, nil
-	}
-
-	// Struct to hold MongoDB result
-	var result UserPreviewView
-
-	// Query the user by ID
-	err = collection.FindOne(ctx, bson.M{"_id": objectID}).Decode(&result)
-	if err != nil {
-		if err == mongo.ErrNoDocuments {
-			// User not found
-			return UserPreviewView{}, nil
+	// 1. Convert string IDs to ObjectIDs
+	var objectIDs []bson.ObjectID
+	for _, id := range userIDs {
+		if objID, err := bson.ObjectIDFromHex(id); err == nil {
+			objectIDs = append(objectIDs, objID)
 		}
-		// Any other DB error
-		return UserPreviewView{}, err
 	}
 
-	return result, nil
+	if len(objectIDs) == 0 {
+		return []UserPreviewView{}, nil
+	}
+
+	// 2. Batch Fetch from "User" collection
+	userCursor, err := userCollection.Find(ctx, bson.M{"_id": bson.M{"$in": objectIDs}})
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		_ = userCursor.Close(ctx)
+	}()
+
+	// Temporary map to store results for merging
+	resultsMap := make(map[string]*UserPreviewView)
+	var finalResults []UserPreviewView
+
+	for userCursor.Next(ctx) {
+		var user UserPreviewView
+		if err := userCursor.Decode(&user); err == nil {
+			resultsMap[user.ID.Hex()] = &user
+		}
+	}
+
+	// 3. Batch Fetch from "UserStatistic" collection
+	statsCursor, err := statsCollection.Find(ctx, bson.M{"_id": bson.M{"$in": objectIDs}})
+	if err != nil {
+		// Log error but perhaps continue if basic user info is more important
+		return nil, err
+	}
+	defer func() {
+		_ = statsCursor.Close(ctx)
+	}()
+
+	for statsCursor.Next(ctx) {
+		var stats struct {
+			ID                bson.ObjectID `bson:"_id"`
+			SubscriptionCount int32         `bson:"subscription_count"`
+		}
+		if err := statsCursor.Decode(&stats); err == nil {
+			idStr := stats.ID.Hex()
+			if user, exists := resultsMap[idStr]; exists {
+				user.SubscriptionCount = stats.SubscriptionCount
+			}
+		}
+	}
+
+	// 4. Convert map back to slice
+	for _, user := range resultsMap {
+		finalResults = append(finalResults, *user)
+	}
+
+	return finalResults, nil
 }
 
 func (r *VideoRepository) GetUserVideos(ctx context.Context, authorUserID, searchPhrase string, sortOption entity.VideoSortOption, videoCount, offset int, isToGetPrivate bool) ([]entity.PreviewUserVideo, error) {
@@ -78,9 +121,13 @@ func (r *VideoRepository) GetUserVideos(ctx context.Context, authorUserID, searc
 		return videos, fmt.Errorf("invalid authorUserID: %w", err)
 	}
 
-	userView, err := r.GetUserView(ctx, authorUserID)
+	_userView, err := r.GetUsersPreviewView(ctx, []string{authorUserID})
 	if err != nil {
 		return videos, err
+	}
+	userView := UserPreviewView{}
+	if len(_userView) != 0 {
+		userView = _userView[0]
 	}
 
 	// Start constructing the filter
@@ -213,31 +260,34 @@ func (r *VideoRepository) GetVideoInfo(ctx context.Context, videoHash string) (e
 		return videoInfo, fmt.Errorf("failed to find video with hash %s: %w", videoHash, err)
 	}
 
-	userView, err := r.GetUserView(ctx, videoInfoBSON.AuthorID)
+	_userView, err := r.GetUsersPreviewView(ctx, []string{videoInfoBSON.AuthorID})
 	if err != nil {
 		return entity.VideoInfo{}, err
 	}
 
+	userView := _userView[0]
+
 	// Convert internal BSON struct to the entity.VideoInfo
 	videoInfo = entity.VideoInfo{
-		ID:                 videoInfoBSON.ID.Hex(),
-		AuthorID:           videoInfoBSON.AuthorID,
-		Timestamp:          videoInfoBSON.Timestamp,
-		LikeCount:          videoInfoBSON.LikeCount,
-		DislikeCount:       videoInfoBSON.DislikeCount,
-		CommentCount:       videoInfoBSON.CommentCount,
-		AvailableQualities: videoInfoBSON.AvailableQualities,
-		Description:        videoInfoBSON.Description,
-		ViewsCount:         videoInfoBSON.ViewsCount,
-		VisibilityType:     entity.VideoVisibilityType(videoInfoBSON.VisibilityTypeRaw),
-		IsIndecent:         videoInfoBSON.IsIndecent == 1,
-		PreviewImageRef:    videoInfoBSON.PreviewImageRef,
-		Hash:               videoInfoBSON.Hash,
-		Lang:               videoInfoBSON.Lang,
-		Duration:           videoInfoBSON.Duration,
-		VideoEmbeddings:    videoInfoBSON.VideoEmbeddings,
-		AuthorAvatar:       userView.Avatar,
-		AuthorName:         userView.Name,
+		ID:                      videoInfoBSON.ID.Hex(),
+		AuthorID:                videoInfoBSON.AuthorID,
+		Timestamp:               videoInfoBSON.Timestamp,
+		LikeCount:               videoInfoBSON.LikeCount,
+		DislikeCount:            videoInfoBSON.DislikeCount,
+		CommentCount:            videoInfoBSON.CommentCount,
+		AvailableQualities:      videoInfoBSON.AvailableQualities,
+		Description:             videoInfoBSON.Description,
+		ViewsCount:              videoInfoBSON.ViewsCount,
+		VisibilityType:          entity.VideoVisibilityType(videoInfoBSON.VisibilityTypeRaw),
+		IsIndecent:              videoInfoBSON.IsIndecent == 1,
+		PreviewImageRef:         videoInfoBSON.PreviewImageRef,
+		Hash:                    videoInfoBSON.Hash,
+		Lang:                    videoInfoBSON.Lang,
+		Duration:                videoInfoBSON.Duration,
+		VideoEmbeddings:         videoInfoBSON.VideoEmbeddings,
+		AuthorAvatar:            userView.Avatar,
+		AuthorName:              userView.Name,
+		AuthorSubscriptionCount: int(userView.SubscriptionCount),
 	}
 
 	// Convert Titles map from map[string]string to map[int]string
@@ -333,7 +383,7 @@ func (r *VideoRepository) DeleteVideo(ctx context.Context, videoHash string) err
 	return nil
 }
 
-func (r *VideoRepository) AddComment(ctx context.Context, comment entity.AddComment) error {
+func (r *VideoRepository) AddComment(ctx context.Context, comment entity.AddComment) (string, error) {
 	collection := r.DB_CONNECTION.Collection("Comment")
 
 	// Prepare the document to insert
@@ -350,16 +400,23 @@ func (r *VideoRepository) AddComment(ctx context.Context, comment entity.AddComm
 	if comment.ParentComment != "" {
 		doc["parent_comment"] = comment.ParentComment
 	} else {
-		doc["parent_comment"] = nil // store null in MongoDB
+		doc["parent_comment"] = nil
 	}
 
-	// Insert the comment into the collection
-	_, err := collection.InsertOne(ctx, doc)
+	// 1. Capture the result of the insertion
+	result, err := collection.InsertOne(ctx, doc)
 	if err != nil {
-		return fmt.Errorf("failed to add comment: %w", err)
+		// Return empty string and the error
+		return "", fmt.Errorf("failed to add comment: %w", err)
 	}
 
-	return nil
+	// 2. Extract the InsertedID and convert it to string
+	if oid, ok := result.InsertedID.(bson.ObjectID); ok {
+		return oid.Hex(), nil
+	}
+
+	// Fallback if the ID isn't an ObjectID for some reason
+	return fmt.Sprintf("%v", result.InsertedID), nil
 }
 
 func (r *VideoRepository) GetUsersVideoReaction(ctx context.Context, videoHash, userID string) (entity.UserReaction, error) {
@@ -387,6 +444,31 @@ func (r *VideoRepository) GetUsersVideoReaction(ctx context.Context, videoHash, 
 
 	// Convert the int32 from DB to our entity enum
 	return entity.UserReaction(result.ReactionType), nil
+}
+
+func (r *VideoRepository) IncreaseVideoCommentsCount(ctx context.Context, videoHash string) error {
+	collection := r.DB_CONNECTION.Collection("Video")
+
+	// Filter by the unique hash of the video
+	filter := bson.M{"hash": videoHash}
+
+	// Use $inc to atomically increment the views_count field by 1
+	update := bson.M{
+		"$inc": bson.M{
+			"comment_count": 1,
+		},
+	}
+
+	result, err := collection.UpdateOne(ctx, filter, update)
+	if err != nil {
+		return err
+	}
+
+	if result.MatchedCount == 0 {
+		return errors.New("video not found")
+	}
+
+	return nil
 }
 
 func (r *VideoRepository) IncreaseVideoViewCount(ctx context.Context, videoHash string) error {
@@ -443,4 +525,98 @@ func (r *VideoRepository) AddVideoToUserHistory(ctx context.Context, videoHash, 
 	})
 
 	return err
+}
+
+func (r *VideoRepository) GetVideoComments(ctx context.Context, videoHash string, offset int, count int) ([]*pb.VideoComment, error) {
+	collection := r.DB_CONNECTION.Collection("Comment")
+
+	// 1. Fetch comments from MongoDB
+	filter := bson.M{"video_id": videoHash}
+	findOptions := options.Find().
+		SetSkip(int64(offset)).
+		SetLimit(int64(count)).
+		SetSort(bson.D{{Key: "timestamp", Value: -1}})
+
+	cursor, err := collection.Find(ctx, filter, findOptions)
+	if err != nil {
+		return nil, fmt.Errorf("failed to find comments: %w", err)
+	}
+	defer func() {
+		_ = cursor.Close(ctx)
+	}()
+
+	var rawComments []struct {
+		ID            bson.ObjectID `bson:"_id"`
+		UserID        string        `bson:"user_id"`
+		Text          string        `bson:"text"`
+		LikeCount     int32         `bson:"like_count"`
+		DislikeCount  int32         `bson:"dislike_count"`
+		Timestamp     int64         `bson:"timestamp"`
+		ParentComment *string       `bson:"parent_comment"`
+	}
+
+	if err := cursor.All(ctx, &rawComments); err != nil {
+		return nil, fmt.Errorf("failed to decode comments: %w", err)
+	}
+
+	if len(rawComments) == 0 {
+		return []*pb.VideoComment{}, nil
+	}
+
+	// 2. Collect unique User IDs
+	userIDs := make([]string, 0)
+	userMap := make(map[string]bool)
+	for _, c := range rawComments {
+		if !userMap[c.UserID] {
+			userMap[c.UserID] = true
+			userIDs = append(userIDs, c.UserID)
+		}
+	}
+
+	// 3. Batch fetch user information using your GetUsersPreviewView
+	previews, err := r.GetUsersPreviewView(ctx, userIDs)
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch user previews: %w", err)
+	}
+
+	// Map database struct (UserPreviewView) to Protobuf struct (pb.User)
+	userLookup := make(map[string]*pb.User)
+	for _, p := range previews {
+		idStr := p.ID.Hex()
+		userLookup[idStr] = &pb.User{
+			Id:           idStr,
+			Name:         p.Name,
+			ThumbnailSrc: p.Avatar,
+			// Note: SubscriptionCount is in UserPreviewView but not in pb.User
+			// based on your provided struct. If you need it, add it to the proto.
+		}
+	}
+
+	// 4. Build final Protobuf response
+	result := make([]*pb.VideoComment, 0, len(rawComments))
+	for _, c := range rawComments {
+		parentID := ""
+		if c.ParentComment != nil {
+			parentID = *c.ParentComment
+		}
+
+		// Retrieve mapped user or create a placeholder
+		user, exists := userLookup[c.UserID]
+		if !exists {
+			user = &pb.User{Id: c.UserID, Name: "Deleted User"}
+		}
+
+		result = append(result, &pb.VideoComment{
+			Id:              c.ID.Hex(),
+			Text:            c.Text,
+			ParentCommentID: parentID,
+			LikeCount:       c.LikeCount,
+			DislikeCount:    c.DislikeCount,
+			Timestamp:       c.Timestamp,
+			User:            user,
+			UserReaction:    0,
+		})
+	}
+
+	return result, nil
 }

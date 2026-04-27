@@ -165,7 +165,7 @@ func (s *GRPCVideoService) AddComment(ctx context.Context, req *pb.AddCommentReq
 	}
 
 	// Save to repository
-	err := s.VideoService.AddComment(ctx, comment)
+	commendID, err := s.VideoService.AddComment(ctx, comment)
 	if err != nil {
 		if err == customerrors.ErrInternal {
 			err = status.Error(codes.Internal, "Internal server error")
@@ -178,6 +178,7 @@ func (s *GRPCVideoService) AddComment(ctx context.Context, req *pb.AddCommentReq
 	// Return empty response
 	return &pb.AddCommentResponse{
 		IsSuccess: err != nil,
+		CommentID: commendID,
 	}, err
 }
 
