@@ -28,3 +28,7 @@ func (v *VectorStorage) DeleteVideo(ctx context.Context, videoID string) error {
 
 	return nil
 }
+
+func (v *VectorStorage) FindClosestVideos(ctx context.Context, topk int, videoEmbeddings []float64) ([]string, error) {
+
+}

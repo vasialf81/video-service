@@ -3,6 +3,7 @@ package implementation
 import (
 	"context"
 	"errors"
+	"math/rand/v2"
 	"strconv"
 	"time"
 
@@ -366,14 +367,139 @@ func (s *VideoService) GetVideoComments(ctx context.Context, req *pb.VideoCommen
 }
 
 func (s *VideoService) GetVideoRecommendations(ctx context.Context, req *pb.VideoRecommendationRequest) (*pb.VideoRecommendationResponse, error) {
-	panic("")
+	userType := entity.UserType(req.GetUserType())
+	userID := req.GetUserID()
+	offset := req.GetOffset()
+	videoHash := req.GetCurrentVideoHash()
+	recommendationVideoCount := 15
+
+	if !userType.IsValid() || offset < 0 {
+		return &pb.VideoRecommendationResponse{}, errors.New("invalid parameters are given")
+	}
+
+	var videoInfo entity.VideoInfo
+
+	if videoHash != "" {
+		videoInfo, err := s.VideoRepository.GetVideoInfo(ctx, videoHash)
+
+		if err != nil {
+			log.WithError(err).WithField("videoHash", videoHash).Error("couldn't get video info")
+			return &pb.VideoRecommendationResponse{}, errors.New("video doesn't exist")
+		}
+
+		if videoInfo.AuthorID == "" {
+			return &pb.VideoRecommendationResponse{}, errors.New("video doesn't exist")
+		}
+	}
+
+	if userType == entity.GuestUser && videoHash == "" {
+		return &pb.VideoRecommendationResponse{}, errors.New("Unable to give video recommendation, try to look some video")
+	}
+
+	if userType == entity.GuestUser {
+		// if it's a guest user, and it's their first video, just show them 15 the most closest videos
+		closestVideosIds, err := s.VectorStorage.FindClosestVideos(ctx, int(offset)+recommendationVideoCount, videoInfo.VideoEmbeddings)
+		// get only the videos after offset
+		paginatedIds := closestVideosIds[offset:]
+
+		if len(paginatedIds) == 0 {
+			return &pb.VideoRecommendationResponse{}, nil
+		}
+
+		if err != nil {
+			log.WithError(err).WithField("videoHash", videoHash).Error("couldn't get closest videos")
+			return &pb.VideoRecommendationResponse{}, customerrors.ErrInternal
+		}
+
+		videos, err := s.VideoRepository.GetPreviewUserVideoInfo(ctx, paginatedIds)
+
+		// Map the service response to the protobuf response
+		videoResponses := make([]*pb.PreviewUserVideo, len(videos))
+		for i, video := range videos {
+			videoResponses[i] = video.ToGRPC()
+		}
+
+		return &pb.VideoRecommendationResponse{
+			Videos: videoResponses,
+		}, nil
+	}
+
+	email, err := s.UserRepository.GetUserEmail(ctx, userID)
+
+	if email == "" || err != nil {
+		return &pb.VideoRecommendationResponse{}, errors.New("user doesn't exist")
+	}
+
+	// get user history
+	userVideoHistory, err := s.VideoRepository.GetUserHistory(ctx, userID, int(offset), recommendationVideoCount*10)
+	// cold start, get the closest of the current video hash
+	if len(userVideoHistory) < recommendationVideoCount {
+		if videoHash == "" {
+			return &pb.VideoRecommendationResponse{}, nil
+		}
+
+		// if it's a guest user, and it's their first video, just show them 15 the most closest videos
+		closestVideosIds, err := s.VectorStorage.FindClosestVideos(ctx, int(offset)+recommendationVideoCount, videoInfo.VideoEmbeddings)
+		// get only the videos after offset
+		paginatedIds := closestVideosIds[offset:]
+
+		if err != nil {
+			log.WithError(err).WithField("videoHash", videoHash).Error("couldn't get closest videos")
+			return &pb.VideoRecommendationResponse{}, customerrors.ErrInternal
+		}
+
+		videos, err := s.VideoRepository.GetPreviewUserVideoInfo(ctx, paginatedIds)
+
+		// Map the service response to the protobuf response
+		videoResponses := make([]*pb.PreviewUserVideo, len(videos))
+		for i, video := range videos {
+			videoResponses[i] = video.ToGRPC()
+		}
+
+		return &pb.VideoRecommendationResponse{
+			Videos: videoResponses,
+		}, nil
+	}
+
+	// 1. Initialize candidates with the current videoHash if available
+	rootVideoCandidates := make([]string, 0, recommendationVideoCount) // Pre-allocate capacity
+	if videoHash != "" {
+		rootVideoCandidates = append(rootVideoCandidates, videoHash)
+	}
+
+	// 2. Randomly pick from history until we have 15 candidates
+	// OR until history is exhausted
+	for len(rootVideoCandidates) < recommendationVideoCount && len(userVideoHistory) > 0 {
+		// Generate a random index based on current history length
+		randomIndex := rand.IntN(len(userVideoHistory))
+
+		// Select the video
+		selectedVideo := userVideoHistory[randomIndex]
+		rootVideoCandidates = append(rootVideoCandidates, selectedVideo.VideoHash)
+
+		// Remove the element from the slice to avoid duplicates
+		// Swap the element with the last one and shrink the slice (O(1) operation)
+		userVideoHistory[randomIndex] = userVideoHistory[len(userVideoHistory)-1]
+		userVideoHistory = userVideoHistory[:len(userVideoHistory)-1]
+	}
+
+	candidatesEmbeddings, err := s.VideoRepository.GetVideoEmbeddings(ctx, rootVideoCandidates)
+
+	videoResponses := make([]*pb.PreviewUserVideo, recommendationVideoCount)
+	// for every each of the root candidate, get the closest videos
+	for _, videoEmbeddings := range candidatesEmbeddings {
+		selectedIds, _ := s.VectorStorage.FindClosestVideos(ctx, 1, videoEmbeddings)
+		videos, _ := s.VideoRepository.GetPreviewUserVideoInfo(ctx, selectedIds)
+
+		videoResponses = append(videoResponses, videos[0].ToGRPC())
+	}
+
+	return &pb.VideoRecommendationResponse{
+		Videos: videoResponses,
+	}, nil
 }
 
 func (s *VideoService) AddVideoReaction(ctx context.Context, req *pb.AddVideoReactionRequest) (*pb.AddVideoReactionResponse, error) {
-	panic("")
-}
-
-func (s *VideoService) RemoveVideoReaction(ctx context.Context, req *pb.RemoveVideoReactionRequest) (*pb.RemoveVideoReactionResponse, error) {
 	panic("")
 }
 
@@ -394,10 +520,6 @@ func (s *VideoService) GetUserHistory(ctx context.Context, req *pb.UserHistoryVi
 }
 
 func (s *VideoService) AddCommentReaction(ctx context.Context, req *pb.AddCommentReactionRequest) (*pb.AddCommentReactionResponse, error) {
-	panic("")
-}
-
-func (s *VideoService) RemoveCommentReaction(ctx context.Context, req *pb.RemoveCommentReactionRequest) (*pb.RemoveCommentReactionResponse, error) {
 	panic("")
 }
 

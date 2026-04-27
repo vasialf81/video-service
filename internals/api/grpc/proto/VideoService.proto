@@ -115,6 +115,7 @@ message VideoRecommendationRequest {
     string userID = 1;
     string currentVideoHash = 2;
     int32 offset = 3;
+    int32 userType = 4;
 }
 
 message VideoRecommendationResponse {

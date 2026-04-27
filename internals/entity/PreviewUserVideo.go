@@ -1,5 +1,7 @@
 package entity
 
+import "video-platform/video-service/internals/api/grpc/pb"
+
 // PreviewUserVideo represents a preview of a user's video with relevant metadata
 type PreviewUserVideo struct {
 	Titles           map[int]string      `json:"titles,omitempty" bson:"titles,omitempty"` // Map of titles with key as language/type and value as title
@@ -12,4 +14,32 @@ type PreviewUserVideo struct {
 	AuthorAvatar     string              `json:"AuthorAvatar"`
 	AuthorName       string
 	Duration         int
+}
+
+// ToGRPC converts a single PreviewUserVideo entity into a protobuf message
+func (v *PreviewUserVideo) ToGRPC() *pb.PreviewUserVideo {
+	// Map titles map[int]string to []*pb.VideoTitles
+	var titles []*pb.VideoTitles
+	for langCode, title := range v.Titles {
+		titles = append(titles, &pb.VideoTitles{
+			Title:    title,
+			LangCode: int32(langCode),
+		})
+	}
+
+	// Return the populated protobuf struct
+	return &pb.PreviewUserVideo{
+		Titles:           titles,
+		ThumbnailSrc:     v.ThumbnailSrc,
+		CreatedTimestamp: int64(v.CreatedTimestamp),
+		Views:            int32(v.Views),
+		VisibilityType:   int32(v.VisibilityType),
+		VideoHash:        v.VideoHash,
+		Duration:         int32(v.Duration),
+		Author: &pb.VideoAuthor{
+			Id:     v.AuthorID,
+			Avatar: v.AuthorAvatar,
+			Name:   v.AuthorName,
+		},
+	}
 }

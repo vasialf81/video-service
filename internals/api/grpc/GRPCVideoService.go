@@ -71,30 +71,7 @@ func (s *GRPCVideoService) GetUserVideos(
 	// Map the service response to the protobuf response
 	videoResponses := make([]*pb.PreviewUserVideo, len(videos))
 	for i, video := range videos {
-		// Create a slice of VideoTitles to map the titles from the map[int]string
-		var titles []*pb.VideoTitles
-		for langCode, title := range video.Titles {
-			titles = append(titles, &pb.VideoTitles{
-				Title:    title,           // Map the value from the map to the Title field
-				LangCode: int32(langCode), // Map the key to LangCode
-			})
-		}
-
-		// Populate the protobuf struct with the mapped values
-		videoResponses[i] = &pb.PreviewUserVideo{
-			Titles:           titles,
-			ThumbnailSrc:     video.ThumbnailSrc,
-			CreatedTimestamp: int64(video.CreatedTimestamp),
-			Views:            int32(video.Views),
-			VisibilityType:   int32(video.VisibilityType),
-			VideoHash:        video.VideoHash,
-			Duration:         int32(video.Duration),
-			Author: &pb.VideoAuthor{
-				Id:     video.AuthorID,
-				Avatar: video.AuthorAvatar,
-				Name:   video.AuthorName,
-			},
-		}
+		videoResponses[i] = video.ToGRPC()
 	}
 
 	// Return the response

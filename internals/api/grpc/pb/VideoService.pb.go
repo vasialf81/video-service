@@ -1041,6 +1041,7 @@ type VideoRecommendationRequest struct {
 	UserID           string                 `protobuf:"bytes,1,opt,name=userID,proto3" json:"userID,omitempty"`
 	CurrentVideoHash string                 `protobuf:"bytes,2,opt,name=currentVideoHash,proto3" json:"currentVideoHash,omitempty"`
 	Offset           int32                  `protobuf:"varint,3,opt,name=offset,proto3" json:"offset,omitempty"`
+	UserType         int32                  `protobuf:"varint,4,opt,name=userType,proto3" json:"userType,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -1092,6 +1093,13 @@ func (x *VideoRecommendationRequest) GetCurrentVideoHash() string {
 func (x *VideoRecommendationRequest) GetOffset() int32 {
 	if x != nil {
 		return x.Offset
+	}
+	return 0
+}
+
+func (x *VideoRecommendationRequest) GetUserType() int32 {
+	if x != nil {
+		return x.UserType
 	}
 	return 0
 }
@@ -2430,11 +2438,12 @@ const file_internals_api_grpc_proto_VideoService_proto_rawDesc = "" +
 	"\x1dUpdateVideoVisibilityResponse\x12\x1c\n" +
 	"\tisSuccess\x18\x01 \x01(\bR\tisSuccess\"O\n" +
 	"\x15GetUserVideosResponse\x126\n" +
-	"\x06videos\x18\x01 \x03(\v2\x1e.videoservice.PreviewUserVideoR\x06videos\"x\n" +
+	"\x06videos\x18\x01 \x03(\v2\x1e.videoservice.PreviewUserVideoR\x06videos\"\x94\x01\n" +
 	"\x1aVideoRecommendationRequest\x12\x16\n" +
 	"\x06userID\x18\x01 \x01(\tR\x06userID\x12*\n" +
 	"\x10currentVideoHash\x18\x02 \x01(\tR\x10currentVideoHash\x12\x16\n" +
-	"\x06offset\x18\x03 \x01(\x05R\x06offset\"U\n" +
+	"\x06offset\x18\x03 \x01(\x05R\x06offset\x12\x1a\n" +
+	"\buserType\x18\x04 \x01(\x05R\buserType\"U\n" +
 	"\x1bVideoRecommendationResponse\x126\n" +
 	"\x06videos\x18\x01 \x03(\v2\x1e.videoservice.PreviewUserVideoR\x06videos\"O\n" +
 	"\x04User\x12\x12\n" +

@@ -18,4 +18,9 @@ type IVideoRepository interface {
 	IncreaseVideoCommentsCount(ctx context.Context, videoHash string) error
 	AddVideoToUserHistory(ctx context.Context, videoHash, userID string, timestamp int) error
 	GetVideoComments(ctx context.Context, videoHash string, offset int, count int) ([]*pb.VideoComment, error)
+	GetUserHistory(ctx context.Context, userID string, offset int, count int) ([]entity.PreviewUserVideo, error)
+	GetVideoEmbeddings(ctx context.Context, videoHashes []string) ([][]float64, error)
+	GetUserLikedVideos(ctx context.Context, userID string) ([]entity.PreviewUserVideo, error)
+	GetUserSubscriptions(ctx context.Context, userID string) ([]string, error)
+	GetPreviewUserVideoInfo(ctx context.Context, videoIds []string) ([]entity.PreviewUserVideo, error)
 }
